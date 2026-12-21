@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#173a73"/>
+      <stop offset="1" stop-color="#081427"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.32" cy="0.28" r="0.85">
+      <stop offset="0" stop-color="#3b6fd1" stop-opacity="0.55"/>
+      <stop offset="1" stop-color="#3b6fd1" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="pen" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#7fb0ff"/>
+      <stop offset="1" stop-color="#3f7cf0"/>
+    </linearGradient>
+  </defs>
+  <rect x="40" y="40" width="944" height="944" rx="210" fill="url(#bg)"/>
+  <rect x="40" y="40" width="944" height="944" rx="210" fill="url(#glow)"/>
+  <rect x="40" y="40" width="944" height="944" rx="210" fill="none" stroke="#3d5f9c" stroke-width="10" opacity="0.6"/>
+  <!-- a benzene ring drawn the way BlueDraft draws it: the double bonds inside the ring -->
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <polygon points="452,236 662,357 662,599 452,720 242,599 242,357" stroke="#e4eeff" stroke-width="46"/>
+    <line x1="452" y1="318" x2="595" y2="400" stroke="#9cc1ff" stroke-width="34"/>
+    <line x1="595" y1="556" x2="452" y2="638" stroke="#9cc1ff" stroke-width="34"/>
+    <line x1="309" y1="400" x2="309" y2="556" stroke="#9cc1ff" stroke-width="34"/>
+    <!-- a substituent bond leaving the ring -->
+    <line x1="662" y1="357" x2="800" y2="277" stroke="#e4eeff" stroke-width="46"/>
+  </g>
+  <!-- the drafting pen -->
+  <g transform="translate(640 560) rotate(40)">
+    <rect x="-46" y="0" width="92" height="250" rx="22" fill="url(#pen)" stroke="#0b1b3a" stroke-width="16"/>
+    <path d="M -46 0 L 0 -92 L 46 0 Z" fill="#dce9ff" stroke="#0b1b3a" stroke-width="16" stroke-linejoin="round"/>
+    <circle cx="0" cy="-60" r="11" fill="#0b1b3a"/>
+  </g>
+</svg>

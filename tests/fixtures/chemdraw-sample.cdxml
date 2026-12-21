@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE CDXML SYSTEM "http://www.cambridgesoft.com/xml/cdxml.dtd" >
+<CDXML CreationProgram="ChemDraw 20.0" BondLength="14.40" LabelFont="3" LabelSize="10">
+<colortable><color r="1" g="1" b="1"/><color r="0" g="0" b="0"/></colortable>
+<fonttable><font id="3" charset="iso-8859-1" name="Arial"/></fonttable>
+<page id="1" BoundingBox="0 0 540 720">
+<!-- a hand-written sample in the layout ChemDraw writes: labels carry p attributes, a nickname holds its structure -->
+<fragment id="10" BoundingBox="90 90 200 140">
+ <n id="11" p="100 120" Z="1" AS="N"/>
+ <n id="12" p="112.47 112.8" Z="2"/>
+ <n id="13" p="124.94 120" Z="3" Element="8" NumHydrogens="1"><t p="121.47 123.8" BoundingBox="121.47 116.6 135.4 123.8" LabelJustification="Left" LabelAlignment="Left"><s font="3" size="10" color="0" face="96">OH</s></t></n>
+ <n id="14" p="112.47 98.4" NodeType="Fragment"><fragment id="15"><n id="16" p="112.47 84" Element="6"/><n id="17" p="112.47 98.4" NodeType="ExternalConnectionPoint"/><b id="18" B="16" E="17"/></fragment><t p="108 102" LabelJustification="Left"><s font="3" size="10" face="96">CO2Me</s></t></n>
+ <n id="19" p="87.53 112.8"/>
+ <b id="20" B="11" E="12"/>
+ <b id="21" B="12" E="13"/>
+ <b id="22" B="14" E="12" Display="WedgeEnd"/>
+ <b id="23" B="11" E="19" Order="2"/>
+</fragment>
+<graphic id="30" SupersededBy="31" BoundingBox="300 110 230 110" GraphicType="Line" ArrowType="FullHead" HeadSize="1000"/>
+<arrow id="31" BoundingBox="230 106 300 114" FillType="None" ArrowheadHead="Full" ArrowheadType="Solid" HeadSize="1000" Head3D="300 110 0" Tail3D="230 110 0"/>
+<t id="32" p="244 104" BoundingBox="244 96 286 104"><s font="3" size="10" face="0">Et</s><s font="3" size="10" face="32">3</s><s font="3" size="10" face="0">N</s></t>
+<t id="33" p="250 124"><s font="3" size="10" face="0">0 &#176;C</s></t>
+<t id="34" p="100 200"><s font="3" size="10" face="0">Scheme 1 &amp; notes</s></t>
+<graphic id="40" BoundingBox="80 80 210 150" GraphicType="Rectangle"/>
+</page>
+</CDXML>

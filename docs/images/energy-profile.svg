@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="488.16pt" height="151.9pt" viewBox="0 0 488.16 151.9">
+<title>Energy profile</title>
+<desc>Made with BlueDraft 0.1.0</desc>
+<rect x="0" y="0" width="488.16" height="151.9" fill="#ffffff"/>
+<polygon points="8.4,7.2 10.02,11.52 8.4,10.57 6.78,11.52" fill="#000000" stroke="#000000" stroke-width="0.3" stroke-linejoin="round"/>
+<polygon points="480.96,143.5 476.64,145.12 477.59,143.5 476.64,141.88" fill="#000000" stroke="#000000" stroke-width="0.3" stroke-linejoin="round"/>
+<line x1="8.4" y1="143.8" x2="8.4" y2="10.22" fill="none" stroke="#000000" stroke-width="0.6" stroke-linejoin="round"/>
+<line x1="8.1" y1="143.5" x2="477.94" y2="143.5" fill="none" stroke="#000000" stroke-width="0.6" stroke-linejoin="round"/>
+<text x="13.4" y="15.7" font-family='Helvetica, Arial, "Liberation Sans", "Nimbus Sans", sans-serif' font-size="10" fill="#000000" text-anchor="start" xml:space="preserve"><tspan>ΔG (kcal mol</tspan><tspan dy="-3.8" font-size="7">−1</tspan><tspan dy="3.8">)</tspan></text>
+<path d="M51.1 108.6L82.2 99.9" fill="none" stroke="#000000" stroke-width="0.6" stroke-dasharray="1.92 1.44" stroke-linejoin="round"/>
+<path d="M99.48 99.9C112.73 72.7 125.98 59.1 139.23 59.1" fill="none" stroke="#000000" stroke-width="0.6" stroke-linejoin="round"/>
+<path d="M139.23 59.1C152.48 59.1 165.72 71.8 178.97 97.2" fill="none" stroke="#000000" stroke-width="0.6" stroke-linejoin="round"/>
+<path d="M196.25 97.2C209.5 59.2 222.75 40.2 236 40.2" fill="none" stroke="#000000" stroke-width="0.6" stroke-linejoin="round"/>
+<path d="M236 40.2C249.24 40.2 262.49 47.2 275.74 61.2" fill="none" stroke="#000000" stroke-width="0.6" stroke-linejoin="round"/>
+<path d="M293.02 61.2C306.27 50.4 319.52 45 332.76 45" fill="none" stroke="#000000" stroke-width="0.6" stroke-linejoin="round"/>
+<path d="M332.76 45C346.01 45 359.26 54.6 372.51 73.8" fill="none" stroke="#000000" stroke-width="0.6" stroke-linejoin="round"/>
+<path d="M389.79 73.8L420.89 118.5" fill="none" stroke="#000000" stroke-width="0.6" stroke-dasharray="1.92 1.44" stroke-linejoin="round"/>
+<line x1="33.82" y1="108.6" x2="51.1" y2="108.6" fill="none" stroke="#000000" stroke-width="0.6" stroke-linejoin="round"/>
+<text x="42.46" y="105.4" font-family='Helvetica, Arial, "Liberation Sans", "Nimbus Sans", sans-serif' font-size="10" fill="#000000" text-anchor="middle" xml:space="preserve"><tspan>0.0</tspan></text>
+<text x="42.46" y="119.2" font-family='Helvetica, Arial, "Liberation Sans", "Nimbus Sans", sans-serif' font-size="10" font-weight="bold" fill="#000000" text-anchor="middle" xml:space="preserve"><tspan>Da3-cf3</tspan></text>
+<line x1="82.2" y1="99.9" x2="99.48" y2="99.9" fill="none" stroke="#000000" stroke-width="0.6" stroke-linejoin="round"/>
+<text x="90.84" y="96.7" font-family='Helvetica, Arial, "Liberation Sans", "Nimbus Sans", sans-serif' font-size="10" fill="#000000" text-anchor="middle" xml:space="preserve"><tspan>2.9</tspan></text>
+<text x="90.84" y="113" font-family='Helvetica, Arial, "Liberation Sans", "Nimbus Sans", sans-serif' font-size="10" font-weight="bold" fill="#000000" text-anchor="middle" xml:space="preserve"><tspan>Da3-cf1</tspan></text>
+<text x="139.23" y="55.9" font-family='Helvetica, Arial, "Liberation Sans", "Nimbus Sans", sans-serif' font-size="10" font-weight="bold" fill="#000000" text-anchor="middle" xml:space="preserve"><tspan>TS1-Da3-nitro</tspan></text>
+<text x="139.23" y="72.2" font-family='Helvetica, Arial, "Liberation Sans", "Nimbus Sans", sans-serif' font-size="10" fill="#000000" text-anchor="middle" xml:space="preserve"><tspan>16.5</tspan></text>
+<line x1="178.97" y1="97.2" x2="196.25" y2="97.2" fill="none" stroke="#000000" stroke-width="0.6" stroke-linejoin="round"/>
+<text x="187.61" y="94" font-family='Helvetica, Arial, "Liberation Sans", "Nimbus Sans", sans-serif' font-size="10" fill="#000000" text-anchor="middle" xml:space="preserve"><tspan>3.8</tspan></text>
+<text x="187.61" y="107.8" font-family='Helvetica, Arial, "Liberation Sans", "Nimbus Sans", sans-serif' font-size="10" font-weight="bold" fill="#000000" text-anchor="middle" xml:space="preserve"><tspan>MS-Da3-nitro</tspan></text>
+<text x="236" y="37" font-family='Helvetica, Arial, "Liberation Sans", "Nimbus Sans", sans-serif' font-size="10" font-weight="bold" fill="#000000" text-anchor="middle" xml:space="preserve"><tspan>TS2-Da3-MT-si</tspan></text>
+<text x="236" y="53.3" font-family='Helvetica, Arial, "Liberation Sans", "Nimbus Sans", sans-serif' font-size="10" fill="#000000" text-anchor="middle" xml:space="preserve"><tspan>22.8</tspan></text>
+<line x1="275.74" y1="61.2" x2="293.02" y2="61.2" fill="none" stroke="#000000" stroke-width="0.6" stroke-linejoin="round"/>
+<text x="284.38" y="58" font-family='Helvetica, Arial, "Liberation Sans", "Nimbus Sans", sans-serif' font-size="10" fill="#000000" text-anchor="middle" xml:space="preserve"><tspan>15.8</tspan></text>
+<text x="284.38" y="71.8" font-family='Helvetica, Arial, "Liberation Sans", "Nimbus Sans", sans-serif' font-size="10" font-weight="bold" fill="#000000" text-anchor="middle" xml:space="preserve"><tspan>MS-Da3-MT-si</tspan></text>
+<text x="332.76" y="41.8" font-family='Helvetica, Arial, "Liberation Sans", "Nimbus Sans", sans-serif' font-size="10" font-weight="bold" fill="#000000" text-anchor="middle" xml:space="preserve"><tspan>TSP-Da3-MT-si</tspan></text>
+<text x="332.76" y="55.6" font-family='Helvetica, Arial, "Liberation Sans", "Nimbus Sans", sans-serif' font-size="10" fill="#000000" text-anchor="middle" xml:space="preserve"><tspan>21.2</tspan></text>
+<line x1="372.51" y1="73.8" x2="389.79" y2="73.8" fill="none" stroke="#000000" stroke-width="0.6" stroke-linejoin="round"/>
+<text x="381.15" y="70.6" font-family='Helvetica, Arial, "Liberation Sans", "Nimbus Sans", sans-serif' font-size="10" fill="#000000" text-anchor="middle" xml:space="preserve"><tspan>11.6</tspan></text>
+<text x="357.15" y="89.4" font-family='Helvetica, Arial, "Liberation Sans", "Nimbus Sans", sans-serif' font-size="10" font-weight="bold" fill="#000000" text-anchor="middle" xml:space="preserve"><tspan>MSP-Da3-MT-si</tspan></text>
+<line x1="420.89" y1="118.5" x2="438.17" y2="118.5" fill="none" stroke="#000000" stroke-width="0.6" stroke-linejoin="round"/>
+<text x="429.53" y="112.8" font-family='Helvetica, Arial, "Liberation Sans", "Nimbus Sans", sans-serif' font-size="10" fill="#000000" text-anchor="middle" xml:space="preserve"><tspan>−3.3</tspan></text>
+<text x="429.53" y="129.1" font-family='Helvetica, Arial, "Liberation Sans", "Nimbus Sans", sans-serif' font-size="10" font-weight="bold" fill="#000000" text-anchor="middle" xml:space="preserve"><tspan>MSsi + Da3-cf3</tspan></text>
+</svg>

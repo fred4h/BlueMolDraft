@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mime-info xmlns="http://www.freedesktop.org/standards/shared-mime-info">
+  <mime-type type="application/x-bluedraft">
+    <comment>BlueDraft document</comment>
+    <glob pattern="*.bdraft"/>
+    <sub-class-of type="application/json"/>
+  </mime-type>
+  <mime-type type="chemical/x-cdxml">
+    <comment>ChemDraw XML document</comment>
+    <glob pattern="*.cdxml"/>
+    <sub-class-of type="application/xml"/>
+  </mime-type>
+  <mime-type type="chemical/x-mdl-molfile">
+    <comment>MDL molfile</comment>
+    <glob pattern="*.mol"/>
+    <sub-class-of type="text/plain"/>
+  </mime-type>
+  <mime-type type="chemical/x-mdl-sdfile">
+    <comment>MDL SD file</comment>
+    <glob pattern="*.sdf"/>
+    <glob pattern="*.sd"/>
+    <sub-class-of type="text/plain"/>
+  </mime-type>
+  <mime-type type="chemical/x-mdl-rxnfile">
+    <comment>MDL reaction file</comment>
+    <glob pattern="*.rxn"/>
+    <sub-class-of type="text/plain"/>
+    <magic priority="50">
+      <match type="string" value="$RXN" offset="0"/>
+    </magic>
+  </mime-type>
+  <mime-type type="chemical/x-daylight-smiles">
+    <comment>SMILES</comment>
+    <glob pattern="*.smi"/>
+    <glob pattern="*.smiles"/>
+    <sub-class-of type="text/plain"/>
+  </mime-type>
+</mime-info>
