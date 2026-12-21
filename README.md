@@ -65,8 +65,8 @@ journal styles other than ACS with verified values. The [review](docs/review-202
 
 ## Install
 
-When releases are published, download the latest from the
-**[Releases page](https://github.com/fred4h/BlueMolDraft/releases)**. BlueMolDraft is a desktop program of its own (its own
+Download the latest release from the
+**[Releases page](https://github.com/fred4h/BlueMolDraft/releases/latest)**. BlueMolDraft is a desktop program of its own (its own
 window and icon, not a browser tab) with a built-in updater:
 
 | System | Download | Install |
