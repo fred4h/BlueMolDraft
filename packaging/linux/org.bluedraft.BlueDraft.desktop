@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=BlueDraft
+GenericName=Chemical Structure Drawing
+Comment=Chemical structures and reaction schemes for publications
+Exec=bluedraft %F
+Icon=bluedraft
+Terminal=false
+Categories=Education;Science;Chemistry;
+Keywords=chemistry;molecule;structure;drawing;reaction;chemdraw;chemsketch;smiles;molfile;cdxml;
+MimeType=application/x-bluedraft;chemical/x-cdxml;chemical/x-mdl-molfile;chemical/x-mdl-sdfile;chemical/x-mdl-rxnfile;chemical/x-daylight-smiles;
+StartupWMClass=bluedraft

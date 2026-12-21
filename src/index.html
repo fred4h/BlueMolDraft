@@ -1,0 +1,288 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BlueDraft</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23102854'/%3E%3Cpolygon points='30,12 45,21 45,39 30,48 15,39 15,21' fill='none' stroke='%239cc1ff' stroke-width='4'/%3E%3Ccircle cx='46' cy='46' r='6' fill='%234f8cff'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+  <!-- Top Toolbar -->
+  <header id="toolbar">
+    <div class="brand">
+      <svg viewBox="0 0 1024 1024" aria-hidden="true">
+        <defs>
+          <linearGradient id="bd-bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#173a73"/><stop offset="1" stop-color="#081427"/></linearGradient>
+        </defs>
+        <rect x="60" y="60" width="904" height="904" rx="200" fill="url(#bd-bg)"/>
+        <polygon points="480,250 670,360 670,580 480,690 290,580 290,360" fill="none" stroke="#9cc1ff" stroke-width="48" stroke-linejoin="round"/>
+        <line x1="480" y1="315" x2="615" y2="392" stroke="#dcebff" stroke-width="30" stroke-linecap="round"/>
+        <line x1="615" y1="548" x2="480" y2="625" stroke="#dcebff" stroke-width="30" stroke-linecap="round"/>
+        <line x1="345" y1="392" x2="345" y2="548" stroke="#dcebff" stroke-width="30" stroke-linecap="round"/>
+        <path d="M645,515 L775,685 L715,745 L585,575 Z" fill="#4f8cff" stroke="#081427" stroke-width="18"/>
+      </svg>
+      <span><b>Blue</b>Draft</span>
+    </div>
+
+    <div class="tb-group" id="menubar">
+      <div class="dropdown" id="dd-file">
+        <button class="tb" data-dd="dd-file">File ▾</button>
+        <div class="menu">
+          <button id="act-new">New drawing <kbd>Ctrl+N</kbd></button>
+          <button id="act-open">Open… <kbd>Ctrl+O</kbd></button>
+          <button id="act-save">Save <kbd>Ctrl+S</kbd></button>
+          <button id="act-save-as">Save as… <kbd>Ctrl+Shift+S</kbd></button>
+          <hr>
+          <button id="act-paste-struct">Paste SMILES, molfile, CDXML or HELM… <kbd>Ctrl+Shift+V</kbd></button>
+          <hr>
+          <div class="menu-label">Export structures</div>
+          <button id="act-save-cdxml">ChemDraw XML (.cdxml)</button>
+          <button id="act-save-mol">Molfile (.mol)</button>
+          <button id="act-save-sdf">SD file of all molecules (.sdf)</button>
+          <button id="act-save-rxn">Reaction file (.rxn)</button>
+          <button id="act-save-smi">SMILES (.smi)</button>
+          <div class="menu-label">Export a figure</div>
+          <button id="act-export-svg">SVG (vector)</button>
+          <button id="act-export-pdf">PDF (vector)</button>
+          <button id="act-export-eps">EPS (vector)</button>
+          <button id="act-export-png">PNG</button>
+          <button id="act-export-tiff">TIFF</button>
+          <button id="act-export-jpeg">JPEG</button>
+          <button id="act-figure-settings">Figure settings…</button>
+        </div>
+      </div>
+
+      <div class="dropdown" id="dd-edit">
+        <button class="tb" data-dd="dd-edit">Edit ▾</button>
+        <div class="menu">
+          <button id="act-undo">Undo <kbd>Ctrl+Z</kbd></button>
+          <button id="act-redo">Redo <kbd>Ctrl+Y</kbd></button>
+          <hr>
+          <button id="act-copy">Copy <kbd>Ctrl+C</kbd></button>
+          <button id="act-paste">Paste <kbd>Ctrl+V</kbd></button>
+          <button id="act-delete">Delete selection <kbd>Del</kbd></button>
+          <button id="act-select-all">Select all <kbd>Ctrl+A</kbd></button>
+          <hr>
+          <button id="act-copy-smiles">Copy as SMILES</button>
+          <button id="act-copy-inchi">Copy InChI and InChIKey</button>
+          <button id="act-copy-mol">Copy as molfile</button>
+          <button id="act-copy-cdxml">Copy as ChemDraw XML</button>
+          <button id="act-copy-svg">Copy as SVG</button>
+          <hr>
+          <button id="act-clear">Clear the drawing</button>
+        </div>
+      </div>
+
+      <div class="dropdown" id="dd-struct">
+        <button class="tb" data-dd="dd-struct">Structure ▾</button>
+        <div class="menu">
+          <button id="act-clean-2d">Clean up structure <kbd>Ctrl+Shift+K</kbd></button>
+          <button id="act-clean-3d">3D model (MMFF94)</button>
+          <button id="act-expand-abbr">Expand abbreviations (Boc, Ph…)</button>
+          <button id="act-check-chem">Check chemistry and valences</button>
+          <button id="act-toggle-stereo">Show R/S and E/Z labels</button>
+          <button id="act-toggle-map">Show atom map numbers</button>
+          <button id="act-map-rxn">Map reaction atoms</button>
+          <button id="act-tautomers">Tautomers…</button>
+          <hr>
+          <button id="act-pubchem-link">Search in PubChem ↗</button>
+          <button id="act-reaxys-link">Search in Reaxys ↗</button>
+        </div>
+      </div>
+
+      <div class="dropdown" id="dd-insert">
+        <button class="tb" data-dd="dd-insert">Insert ▾</button>
+        <div class="menu">
+          <button id="act-new-profile">Energy profile from values…</button>
+          <button id="act-profile-tool">Draw an energy profile</button>
+          <button id="act-pen-tool">Draw with the pen</button>
+        </div>
+      </div>
+
+      <div class="dropdown" id="dd-help">
+        <button class="tb" data-dd="dd-help">Help ▾</button>
+        <div class="menu">
+          <button id="act-help">Shortcuts and guide <kbd>F1</kbd></button>
+          <button id="act-user-guide">User guide ↗</button>
+          <button id="act-report">Report a problem ↗</button>
+          <hr>
+          <button id="act-updates">Check for updates…</button>
+          <button id="act-about">About BlueDraft</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="tb-group">
+      <div class="seg" title="Switch between chemical graph editing (Structure) and graphic/diagram objects (Draw)">
+        <button id="mode-structure" class="on">Structure</button>
+        <button id="mode-draw">Draw</button>
+      </div>
+    </div>
+
+    <div class="tb-group">
+      <label class="sel">Style
+        <select id="sel-style"></select>
+      </label>
+    </div>
+
+    <div class="tb-group">
+      <button class="tb" id="act-fit" title="Fit drawing to screen">Fit</button>
+      <button class="tb" id="act-theme" title="Toggle Dark/Light UI chrome">Theme</button>
+    </div>
+
+    <div class="spacer"></div>
+
+    <div class="tb-group">
+      <span id="doc-title" class="doc-title"></span>
+    </div>
+  </header>
+
+  <!-- Main 3-Pane Workspace -->
+  <div id="main">
+    <!-- Left Vertical Tool Rail -->
+    <nav id="tool-rail" aria-label="Drafting Tools">
+      <button class="tool-btn" data-tool="select" title="Select / Move / Box Lasso (S)">↖</button>
+      <button class="tool-btn" data-tool="erase" title="Eraser (Delete)">⌫</button>
+      <div class="rail-sep"></div>
+      <button class="tool-btn on" data-tool="bond" data-order="1" data-stereo="none" title="Single Bond / Click bond to cycle order (1)">╱</button>
+      <button class="tool-btn" data-tool="bond" data-order="2" data-stereo="none" title="Double Bond (2)">═</button>
+      <button class="tool-btn" data-tool="bond" data-order="3" data-stereo="none" title="Triple Bond (3)">≡</button>
+      <button class="tool-btn" data-tool="bond" data-order="1" data-stereo="up" title="Wedged Stereo Bond (Up)">▲</button>
+      <button class="tool-btn" data-tool="bond" data-order="1" data-stereo="down" title="Hashed Stereo Bond (Down)">┆</button>
+      <button class="tool-btn" data-tool="bond" data-order="1" data-stereo="either" title="Wavy Unknown Stereo Bond">∿</button>
+      <button class="tool-btn" data-tool="chain" title="Zig-Zag Alkyl Chain">⋀</button>
+      <div class="rail-sep"></div>
+      <button class="tool-btn" data-tool="ring" data-ring="6" data-arom="1" title="Benzene Ring">⏣</button>
+      <button class="tool-btn" data-tool="ring" data-ring="6" data-arom="0" title="Cyclohexane Ring">⬡</button>
+      <button class="tool-btn" data-tool="ring" data-ring="5" data-arom="0" title="Cyclopentane Ring">⬠</button>
+      <button class="tool-btn" data-tool="ring" data-ring="3" data-arom="0" title="Cyclopropane Ring">△</button>
+      <div class="rail-sep"></div>
+      <button class="tool-btn" data-tool="charge-plus" title="Increment Formal Charge (+)">+</button>
+      <button class="tool-btn" data-tool="charge-minus" title="Decrement Formal Charge (-)">−</button>
+      <button class="tool-btn" data-tool="arrow" data-arrow="forward" title="Reaction Arrow (Ctrl+Right clones across arrow)">→</button>
+      <button class="tool-btn" data-tool="curved" title="Curved Electron-Pushing Arrow">↷</button>
+      <button class="tool-btn" data-tool="cleaver" title="Mass Fragmentation Cleaver (slice bonds)">✂</button>
+      <div class="rail-sep"></div>
+      <button class="tool-btn" data-tool="profile" title="Energy profile: click for a minimum, Shift+click for a transition state"><svg viewBox="0 0 20 14" aria-hidden="true"><path d="M1 11.5h4.2 M5.2 11.5Q7.5 11.5 9.2 3.2Q10.8 11 13.4 8.6h5.2" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><path d="M1 1.2v12.2h18" fill="none" stroke="currentColor" stroke-width="0.9" opacity="0.6"/></svg></button>
+      <button class="tool-btn" data-tool="pen" title="Pen: free curves and lines as in ChemDraw (click for corners, drag for curves, Enter to finish)"><svg viewBox="0 0 20 14" aria-hidden="true"><path d="M1.5 12C4 2 9 2 10.5 7S16 12.5 18.5 2.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><rect x="0.6" y="11" width="2" height="2" fill="currentColor"/><rect x="17.6" y="1.5" width="2" height="2" fill="currentColor"/></svg></button>
+      <button class="tool-btn" data-tool="text" title="Text / Caption">T</button>
+      <button class="tool-btn" data-tool="tlc" title="Simulated TLC Plate (drag spots for Rf, Shift+drag to smear)">TLC</button>
+      <button class="tool-btn" data-tool="quiz" title="Multiple-Choice Grid (A-D)">⊞</button>
+      <button class="tool-btn" data-tool="box" title="Dashed Box / Bracket Frame">▭</button>
+    </nav>
+
+    <!-- Center Canvas + Collapsible Spectrum Drawer -->
+    <section id="center">
+      <div id="canvas-wrap">
+        <div id="canvas-hud">
+          <span class="hud-pill" id="hud-formula">Formula: —</span>
+          <span class="hud-pill" id="hud-mw">MW: —</span>
+          <span class="hud-pill" id="hud-name">Ready</span>
+        </div>
+        <svg id="bd-svg" xmlns="http://www.w3.org/2000/svg" tabindex="0" aria-label="Drawing"></svg>
+        <div id="canvas-quick">
+          <button class="qel on" data-el="C">C</button>
+          <button class="qel" data-el="N">N</button>
+          <button class="qel" data-el="O">O</button>
+          <button class="qel" data-el="S">S</button>
+          <button class="qel" data-el="P">P</button>
+          <button class="qel" data-el="F">F</button>
+          <button class="qel" data-el="Cl">Cl</button>
+          <button class="qel" data-el="Br">Br</button>
+          <button class="qel" data-el="I">I</button>
+          <button class="qel" data-el="B">B</button>
+          <button class="qel" data-el="Si">Si</button>
+        </div>
+      </div>
+
+      <div class="resizer h" id="resizer-h"></div>
+
+      <div id="plotpanel">
+        <div id="plot-head">
+          <strong style="font-size:12px;">Spectra</strong>
+          <div class="seg">
+            <button id="spec-h1" class="on">¹H NMR</button>
+            <button id="spec-c13">¹³C NMR</button>
+            <button id="spec-ms">MS Isotopes</button>
+          </div>
+          <label style="font-size:11px; color:var(--muted); display:inline-flex; align-items:center; gap:4px; margin-left:4px;" title="Automatically simulate spectra 1.4s after drawing stops">
+            <input type="checkbox" id="chk-auto-spectra" checked> Auto (1.4s)
+          </label>
+          <button class="btn sm accent" id="btn-sim-spectra-head">Simulate Now</button>
+          <span class="muted" id="plot-summary" style="font-size:11.5px; color:var(--muted);"></span>
+          <div class="spacer"></div>
+          <button class="btn sm" id="act-toggle-plot">Collapse</button>
+        </div>
+        <div id="plot-body">
+          <svg id="plot-svg" xmlns="http://www.w3.org/2000/svg"></svg>
+          <div id="plot-diffuse-overlay" class="hidden">
+            <div class="diffuse-card">
+              <span id="diffuse-label">Structure modified — spectra paused while drawing</span>
+              <button class="btn sm accent" id="btn-sim-spectra-overlay">Simulate Spectra</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="resizer v" id="resizer-v"></div>
+
+    <!-- Right Tabbed Inspector Sidebar -->
+    <aside id="sidebar">
+      <div id="doc-list"></div>
+      <div id="tabs">
+        <button data-tab="build" class="on">Build</button>
+        <button data-tab="props">Properties</button>
+        <button data-tab="rxn">Reaction</button>
+        <button data-tab="spectra">Spectra</button>
+        <button data-tab="3dbio">3D / Bio</button>
+        <button data-tab="plugins">Plugins / AI</button>
+      </div>
+      <div id="panel"></div>
+    </aside>
+  </div>
+
+  <!-- Bottom Status Bar -->
+  <footer id="statusbar">
+    <span id="status-mode">Structure Mode</span>
+    <span>|</span>
+    <span id="status-msg">Point at an atom and press C, N, O, S, P, F, L (Cl), B (Br) or I; double-click it for a label such as OMe or Ph.</span>
+    <div class="spacer"></div>
+    <span id="status-engine" class="mono">OCL 9.26 + RDKit WASM</span>
+  </footer>
+</div>
+
+<input type="file" id="file-input" class="hidden" multiple accept=".bdraft,.json,.cdxml,.mol,.sdf,.sd,.rxn,.smi,.smiles,.txt">
+<div id="toast" class="hidden"></div>
+<div id="modal-backdrop" class="hidden"><div id="modal"></div></div>
+
+<!-- Vendor Chemistry Engines -->
+<script src="vendor/openchemlib-bundle.js"></script>
+<script src="vendor/RDKit_minimal.js"></script>
+
+<!-- BlueDraft's modules: each adds itself to the global BD (the same files load in Node.js for the tests) -->
+<script src="util.js"></script>
+<script src="elements.js"></script>
+<script src="styles.js"></script>
+<script src="imagex.js"></script>
+<script src="draw.js"></script>
+<script src="engine.js"></script>
+<script src="templates.js"></script>
+<script src="profiles.js"></script>
+<script src="shapes.js"></script>
+<script src="render.js"></script>
+<script src="cdxml.js"></script>
+<script src="reactions.js"></script>
+<script src="spectroscopy.js"></script>
+<script src="renderer3d.js"></script>
+<script src="fetchdb.js"></script>
+<script src="plugins.js"></script>
+<script src="native-bridge.js"></script>
+<script src="ui.js"></script>
+<script src="figure-ui.js"></script>
+<script src="canvas2d.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

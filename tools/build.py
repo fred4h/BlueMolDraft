@@ -1,0 +1,113 @@
+#!/usr/bin/env python3
+"""Build BlueDraft: the single self-contained page and the files the desktop app is built from.
+
+    python3 tools/build.py            # writes dist/BlueDraft.html, desktop/www/ and the app icons
+
+Needs only Python 3 (as BluePlot's and BlueMolecule's builds). Every script and the stylesheet of src/index.html are
+inlined; the chemistry libraries in src/vendor are part of the page. RDKit's WebAssembly (InChI) goes into the single
+page as base64, so that BlueDraft.html works offline from a file, and beside the page in desktop/www/vendor for the
+desktop app, which loads it from there (a smaller page that starts faster).
+The PNG icons in native/icons are made from tools/icon.svg by tools/render_icons.js (Node.js and Playwright) and kept
+in the repository, as is desktop/src-tauri/icons/icon.ico (tools/make_ico.py, Pillow). The desktop app itself is
+built by the Tauri command line (see desktop/README.md), by tools/install-linux.sh, or on Arch Linux by
+packaging/arch/PKGBUILD.
+"""
+import base64
+import json
+import re
+import shutil
+import struct
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+SRC, DIST, DESKTOP = ROOT / 'src', ROOT / 'dist', ROOT / 'desktop'
+ICONS = ROOT / 'native' / 'icons'
+WASM = SRC / 'vendor' / 'RDKit_minimal.wasm'
+VERSION = '0.1.0'
+
+
+def check_versions():
+    """The version is written in several places; they must agree."""
+    found = {
+        'tools/build.py': VERSION,
+        'src/app.js': re.search(r"const VERSION = '([^']+)'", (SRC / 'app.js').read_text(encoding='utf-8')).group(1),
+        'desktop/src-tauri/Cargo.toml': re.search(r'^version = "([^"]+)"', (DESKTOP / 'src-tauri' / 'Cargo.toml').read_text(encoding='utf-8'), re.M).group(1),
+        'desktop/src-tauri/tauri.conf.json': json.loads((DESKTOP / 'src-tauri' / 'tauri.conf.json').read_text(encoding='utf-8'))['version'],
+        'package.json': json.loads((ROOT / 'package.json').read_text(encoding='utf-8'))['version'],
+        'desktop/src-tauri/Cargo.lock': re.search(r'name = "bluedraft"\nversion = "([^"]+)"', (DESKTOP / 'src-tauri' / 'Cargo.lock').read_text(encoding='utf-8')).group(1),
+        'packaging/arch/PKGBUILD': re.search(r'^pkgver=(\S+)', (ROOT / 'packaging' / 'arch' / 'PKGBUILD').read_text(encoding='utf-8'), re.M).group(1),
+    }
+    if len(set(found.values())) != 1:
+        raise SystemExit('build: the versions differ: ' + ', '.join('%s %s' % kv for kv in found.items()))
+
+
+def inline_html(wasm_inline):
+    """Inline every local <link rel="stylesheet" href="x.css"> and <script src="x.js"> of src/index.html."""
+    html = (SRC / 'index.html').read_text(encoding='utf-8')
+
+    def css(m):
+        return '<style>\n' + (SRC / m.group(1)).read_text(encoding='utf-8') + '\n</style>'
+    html, nc = re.subn(r'<link rel="stylesheet" href="([\w./-]+\.css)">', css, html)
+
+    def js(m):
+        name = m.group(1)
+        code = (SRC / name).read_text(encoding='utf-8').replace('</script', '<\\/script')
+        pre = ''
+        if name == 'vendor/RDKit_minimal.js' and wasm_inline:
+            pre = '<script>window.BD_RDKIT_WASM_B64 = "' + base64.b64encode(WASM.read_bytes()).decode('ascii') + '";</script>\n'
+        return pre + '<script>\n' + code + '\n</script>'
+    html, n = re.subn(r'<script src="([\w./-]+\.js)"></script>', js, html)
+    if n < 15 or nc < 1 or '<script src=' in html or 'rel="stylesheet" href=' in html:
+        raise SystemExit('build: inlining failed (%d scripts, %d stylesheets inlined)' % (n, nc))
+    return html, n, nc
+
+
+def icns(out):
+    """A macOS .icns from the PNG icons."""
+    entries = [('icp4', 16), ('icp5', 32), ('icp6', 64), ('ic07', 128), ('ic08', 256), ('ic09', 512), ('ic10', 1024),
+               ('ic11', 32), ('ic12', 64), ('ic13', 256), ('ic14', 512)]
+    body = b''
+    for code, size in entries:
+        data = (ICONS / ('icon_%d.png' % size)).read_bytes()
+        body += code.encode('ascii') + struct.pack('>I', len(data) + 8) + data
+    out.write_bytes(b'icns' + struct.pack('>I', len(body) + 8) + body)
+
+
+def app_icons():
+    dest = DESKTOP / 'src-tauri' / 'icons'
+    dest.mkdir(parents=True, exist_ok=True)
+    if not (ICONS / 'icon_1024.png').exists():
+        print('build: native/icons is empty; run  node tools/render_icons.js native/icons  first', file=sys.stderr)
+        return
+    for name, size in [('32x32.png', 32), ('64x64.png', 64), ('128x128.png', 128), ('128x128@2x.png', 256), ('icon.png', 512)]:
+        shutil.copyfile(ICONS / ('icon_%d.png' % size), dest / name)
+    icns(dest / 'icon.icns')
+    if not (dest / 'icon.ico').exists():
+        print('build: desktop/src-tauri/icons/icon.ico is missing; run  python3 tools/make_ico.py', file=sys.stderr)
+    print('app icons in', dest.relative_to(ROOT))
+
+
+def main():
+    check_versions()
+    if not WASM.exists():
+        raise SystemExit('build: src/vendor/RDKit_minimal.wasm is missing (see src/vendor/README.md)')
+    html, n, nc = inline_html(wasm_inline=True)
+    print('inlined %d scripts and %d stylesheets' % (n, nc))
+    DIST.mkdir(exist_ok=True)
+    out = DIST / 'BlueDraft.html'
+    out.write_text(html, encoding='utf-8')
+    print('wrote %s (%.1f MB), version %s' % (out.relative_to(ROOT), out.stat().st_size / 1048576, VERSION))
+    www = DESKTOP / 'www'
+    if www.exists():
+        shutil.rmtree(www)
+    (www / 'vendor').mkdir(parents=True)
+    page, _, _ = inline_html(wasm_inline=False)
+    (www / 'index.html').write_text(page, encoding='utf-8')
+    shutil.copyfile(WASM, www / 'vendor' / 'RDKit_minimal.wasm')
+    print('wrote %s (%.1f MB) and its RDKit WebAssembly' % ((www / 'index.html').relative_to(ROOT), (www / 'index.html').stat().st_size / 1048576))
+    app_icons()
+
+
+if __name__ == '__main__':
+    main()

@@ -1,0 +1,74 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "BlueDraft",
+  "mainBinaryName": "bluedraft",
+  "version": "0.1.0",
+  "identifier": "org.bluedraft.BlueDraft",
+  "build": {
+    "frontendDist": "../www"
+  },
+  "app": {
+    "withGlobalTauri": true,
+    "windows": [],
+    "security": {
+      "csp": null
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": ["deb", "appimage", "nsis", "app", "dmg"],
+    "icon": [
+      "icons/32x32.png",
+      "icons/128x128.png",
+      "icons/128x128@2x.png",
+      "icons/icon.icns",
+      "icons/icon.ico"
+    ],
+    "publisher": "Frederico Henrique Do. C. R. Ferreira",
+    "copyright": "Copyright (c) 2026 Frederico Henrique Do. C. R. Ferreira. MIT License.",
+    "category": "Education",
+    "shortDescription": "Chemical structure drawing, reactions, properties and spectra",
+    "longDescription": "BlueDraft draws chemical structures and reaction schemes for publications, in the spirit of ChemDraw and ChemSketch: bonds, rings, stereo bonds, abbreviations, arrows and text, with properties, names, stoichiometry, predicted NMR and MS isotope patterns, 3D models, and ChemDraw XML, molfile, SDF, RXN, SVG, PDF and PNG files. A vibe-coded project: its code was written by AI assistants from its author's instructions.",
+    "license": "MIT",
+    "createUpdaterArtifacts": false,
+    "fileAssociations": [
+      { "ext": ["bdraft"], "name": "BlueDraft document", "mimeType": "application/x-bluedraft", "role": "Editor", "rank": "Owner" },
+      { "ext": ["cdxml"], "name": "ChemDraw XML document", "mimeType": "chemical/x-cdxml", "role": "Editor", "rank": "Alternate" },
+      { "ext": ["mol"], "name": "MDL molfile", "mimeType": "chemical/x-mdl-molfile", "role": "Editor", "rank": "Alternate" },
+      { "ext": ["sdf", "sd"], "name": "MDL SD file", "mimeType": "chemical/x-mdl-sdfile", "role": "Viewer", "rank": "Alternate" },
+      { "ext": ["rxn"], "name": "MDL reaction file", "mimeType": "chemical/x-mdl-rxnfile", "role": "Editor", "rank": "Alternate" },
+      { "ext": ["smi", "smiles"], "name": "SMILES", "mimeType": "chemical/x-daylight-smiles", "role": "Viewer", "rank": "Alternate" }
+    ],
+    "linux": {
+      "deb": {
+        "files": {
+          "/usr/share/mime/packages/org.bluedraft.BlueDraft.xml": "linux/org.bluedraft.BlueDraft.xml"
+        },
+        "postInstallScript": "linux/postinst.sh",
+        "postRemoveScript": "linux/postrm.sh",
+        "desktopTemplate": "linux/bluedraft.desktop"
+      }
+    },
+    "macOS": {
+      "minimumSystemVersion": "10.15",
+      "signingIdentity": "-"
+    },
+    "windows": {
+      "nsis": {
+        "installMode": "currentUser",
+        "installerHooks": "windows/hooks.nsh"
+      }
+    }
+  },
+  "plugins": {
+    "updater": {
+      "pubkey": "",
+      "endpoints": [
+        "https://github.com/fred4h/BlueMolDraft/releases/latest/download/latest.json"
+      ],
+      "windows": {
+        "installMode": "passive"
+      }
+    }
+  }
+}

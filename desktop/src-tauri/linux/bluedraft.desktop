@@ -1,0 +1,14 @@
+[Desktop Entry]
+Type=Application
+Name={{name}}
+GenericName=Chemical Structure Drawing
+Comment={{comment}}
+Exec={{exec}} %F
+Icon={{icon}}
+Terminal=false
+Categories=Education;Science;Chemistry;
+Keywords=chemistry;molecule;structure;drawing;reaction;chemdraw;chemsketch;smiles;molfile;cdxml;
+StartupWMClass={{exec}}
+{{#if mime_type}}
+MimeType={{mime_type}}
+{{/if}}
