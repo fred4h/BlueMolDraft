@@ -1,28 +1,6 @@
 # Changes
 
-## Unreleased
-
-- **Energy profiles from a table** ([guide](docs/energy-profiles.md)): Insert › Energy profile from a table… opens a
-  table editor with a grid (Name, Energy, Type, From, Path, Note, Line, Step), a preview as the profile will print,
-  and the settings. Each row joins the row above; From makes branches and merges; the same name is the same point, so
-  pathways join again; Path names a pathway, drawn in its own colour with a legend. Points go in columns along the
-  longest route, so parallel steps of two pathways line up (Step fixes a column). Tables are typed, pasted from a
-  spreadsheet, or opened from `.csv`, `.tsv`, `.txt`, `.xlsx` and `.ods` files (also with File › Open); tables aligned
-  with spaces are read too. Absolute energies in hartree are converted to kcal mol⁻¹, kJ mol⁻¹ or eV relative to a
-  chosen point. Mistakes are shown on their rows before anything is drawn.
-- Editing a profile: double-click its axes for its table — changes keep the points and texts moved by hand, colours
-  and line styles (or *Lay out again* from the table). With the profile tool, drag a value or a name to move that text,
-  and drag the handle at the top-right corner of the axes to resize the profile (Shift keeps its proportions). The
-  point dialog has a note (a second line under the name), the pathway and a colour of the point's own, and puts moved
-  texts back in their places.
-- Texts of a profile no longer overlap each other: all are placed together, keeping off every line and level.
-- ChemDraw XML: profiles are written in the colours of their pathways, with the legend; the moved texts and the step
-  between columns come back when the file is read again.
-- Command line: `bluemoldraft profile <table> --to svg|pdf|eps|cdxml|bdraft` (with `--hartree` and `--reference`);
-  MCP server: the tool `draw_energy_profile`.
-- Dialogs: Ctrl+Enter (⌘↩) presses OK.
-
-## 0.1.0 — not released yet
+## 0.1.0 — 2026-12-21
 
 The program is called **BlueMolDraft** (BlueDraft until December 2026); its repository is fred4h/BlueMolDraft.
 
@@ -52,10 +30,24 @@ BlueMolecule ([review](docs/review-2026-12.md)).
   associations, one window for all files and signed updates from GitHub releases (Help › Check for updates).
 - The single-file `BlueMolDraft.html` that runs in a browser without installing anything, RDKit included.
 - The command line (`bluemoldraft`) and the MCP server (`bluemoldraft-mcp`) draw figures with the same code as the program.
-- Energy profiles: free-energy diagrams drawn to scale, by clicking (minima as levels, transition states as the tops
-  of parabolas, dashed lines between minima) or from a table of names and energies pasted from a spreadsheet; points
-  dragged to new energies, named and typed exactly; branches; axes with ΔG and units; texts kept off the lines;
-  saved in `.bdraft`, exported with the figure and written to ChemDraw XML.
+- Energy profiles: free-energy diagrams drawn to scale (minima as levels, transition states as the tops of
+  parabolas, dashed lines between minima), from a table or by clicking ([guide](docs/energy-profiles.md)).
+  - Insert › Energy profile from a table… opens a table editor: a grid (Name, Energy, Type, From, Path, Note, Line,
+    Step), a preview as the profile will print, and the settings. Each row joins the row above; From makes branches
+    and merges; the same name is the same point, so pathways join again; Path names a pathway, drawn in its own
+    colour with a legend. Points go in columns along the longest route, so parallel steps of two pathways line up
+    (Step fixes a column). Mistakes are shown on their rows before anything is drawn.
+  - Tables are typed, pasted from a spreadsheet, or opened from `.csv`, `.tsv`, `.txt`, `.xlsx` and `.ods` files (also
+    with File › Open); tables aligned with spaces are read too. Absolute energies in hartree are converted to
+    kcal mol⁻¹, kJ mol⁻¹ or eV relative to a chosen point.
+  - Afterwards: double-click the axes for the profile's table (changes keep the points and texts moved by hand,
+    colours and line styles, or *Lay out again*); drag points to new energies and texts to new places, resize with the
+    handle at the top-right corner of the axes; a point's name, exact energy, note, pathway and colour in its dialog.
+  - Texts are placed together, keeping off every line and level and off each other.
+  - Saved in `.bdraft`, exported with the figure, and written to ChemDraw XML as ChemDraw lines, curves and text in
+    the colours of their pathways (with a tag that brings the profile back into BlueMolDraft).
+  - The command line makes profiles too (`bluemoldraft profile <table> --to svg|pdf|eps|cdxml|bdraft`), and the MCP
+    server has the tool `draw_energy_profile`.
 - A pen tool for free curves and lines as in ChemDraw (corners and smooth points, handles, dashes, bold, arrowheads,
   closed shapes); ChemDraw's curves and plain lines open as pen curves.
 - Drawing no longer stalls: after every edit the prototype recalculated drug-likeness and toxicity (0.2–0.8 s per
