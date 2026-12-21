@@ -1,0 +1,10 @@
+Name	Energy	From	Path
+R	0.0		A
+TS1	18.2
+INT1	4.5
+TS2	21.0
+P	-6.3
+TS2b	24.5	INT1	B
+INT2b	2.0
+TS3b	15.1
+P		TS3b	B

@@ -1,5 +1,27 @@
 # Changes
 
+## Unreleased
+
+- **Energy profiles from a table** ([guide](docs/energy-profiles.md)): Insert › Energy profile from a table… opens a
+  table editor with a grid (Name, Energy, Type, From, Path, Note, Line, Step), a preview as the profile will print,
+  and the settings. Each row joins the row above; From makes branches and merges; the same name is the same point, so
+  pathways join again; Path names a pathway, drawn in its own colour with a legend. Points go in columns along the
+  longest route, so parallel steps of two pathways line up (Step fixes a column). Tables are typed, pasted from a
+  spreadsheet, or opened from `.csv`, `.tsv`, `.txt`, `.xlsx` and `.ods` files (also with File › Open); tables aligned
+  with spaces are read too. Absolute energies in hartree are converted to kcal mol⁻¹, kJ mol⁻¹ or eV relative to a
+  chosen point. Mistakes are shown on their rows before anything is drawn.
+- Editing a profile: double-click its axes for its table — changes keep the points and texts moved by hand, colours
+  and line styles (or *Lay out again* from the table). With the profile tool, drag a value or a name to move that text,
+  and drag the handle at the top-right corner of the axes to resize the profile (Shift keeps its proportions). The
+  point dialog has a note (a second line under the name), the pathway and a colour of the point's own, and puts moved
+  texts back in their places.
+- Texts of a profile no longer overlap each other: all are placed together, keeping off every line and level.
+- ChemDraw XML: profiles are written in the colours of their pathways, with the legend; the moved texts and the step
+  between columns come back when the file is read again.
+- Command line: `bluemoldraft profile <table> --to svg|pdf|eps|cdxml|bdraft` (with `--hartree` and `--reference`);
+  MCP server: the tool `draw_energy_profile`.
+- Dialogs: Ctrl+Enter (⌘↩) presses OK.
+
 ## 0.1.0 — not released yet
 
 The program is called **BlueMolDraft** (BlueDraft until December 2026); its repository is fred4h/BlueMolDraft.

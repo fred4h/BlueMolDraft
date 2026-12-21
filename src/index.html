@@ -95,7 +95,7 @@
       <div class="dropdown" id="dd-insert">
         <button class="tb" data-dd="dd-insert">Insert ▾</button>
         <div class="menu">
-          <button id="act-new-profile">Energy profile from values…</button>
+          <button id="act-new-profile">Energy profile from a table…</button>
           <button id="act-profile-tool">Draw an energy profile</button>
           <button id="act-pen-tool">Draw with the pen</button>
         </div>
@@ -254,7 +254,7 @@
   </footer>
 </div>
 
-<input type="file" id="file-input" class="hidden" multiple accept=".bdraft,.json,.cdxml,.mol,.sdf,.sd,.rxn,.smi,.smiles,.txt">
+<input type="file" id="file-input" class="hidden" multiple accept=".bdraft,.json,.cdxml,.mol,.sdf,.sd,.rxn,.smi,.smiles,.txt,.csv,.tsv,.xlsx,.xlsm,.ods">
 <div id="toast" class="hidden"></div>
 <div id="modal-backdrop" class="hidden"><div id="modal"></div></div>
 
@@ -267,6 +267,8 @@
 <script src="elements.js"></script>
 <script src="styles.js"></script>
 <script src="imagex.js"></script>
+<script src="zip.js"></script>
+<script src="sheets.js"></script>
 <script src="draw.js"></script>
 <script src="engine.js"></script>
 <script src="templates.js"></script>
@@ -282,6 +284,7 @@
 <script src="native-bridge.js"></script>
 <script src="ui.js"></script>
 <script src="figure-ui.js"></script>
+<script src="profile-editor.js"></script>
 <script src="canvas2d.js"></script>
 <script src="app.js"></script>
 </body>

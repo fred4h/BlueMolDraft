@@ -16,7 +16,7 @@ BlueDraft until December 2026; drawings saved then open as they are.)
 
 ## What it does
 
-![An energy profile from a table of values, drawn to scale](docs/images/energy-profile.png)
+![An energy profile with two pathways, made from a table and drawn to scale](docs/images/energy-profile.png)
 
 **Drawing**
 - Bonds (single, double, triple, wedge, hash, wavy; bold ones from ChemDraw files), zig-zag chains, rings (3 to 8, benzene), fused rings on a
@@ -27,9 +27,12 @@ BlueDraft until December 2026; drawings saved then open as they are.)
 - Reaction arrows (reaction, equilibrium, resonance, retrosynthesis, no reaction) with conditions above and below,
   curved electron-pushing arrows and fishhooks, text with subscripts, superscripts and Greek letters, boxes,
   TLC plates, quiz grids and glassware stencils. Ctrl+→ starts a reaction from a molecule, as in ChemDraw.
-- **Energy profiles** drawn to scale: click for minima and transition states (parabolas to each top, dashed lines
-  between minima), or paste a table of names and energies; drag points to new energies, branch, edit everything
-  afterwards. A **pen** for free curves and lines, as ChemDraw's.
+- **Energy profiles** drawn to scale, from a **table** of names and energies (typed, pasted from a spreadsheet, or
+  opened from CSV, Excel or OpenDocument files; energies in hartree converted): branches and pathways that join
+  again, each pathway in its own colour with a legend, minima as levels, transition states as parabola tops. Then
+  drag points and texts, resize, restyle lines, or change the table again without losing what you did by hand
+  ([guide](docs/energy-profiles.md)). Profiles can also be clicked in by hand. A **pen** for free curves and lines,
+  as ChemDraw's.
 - Select, move (a molecule, a selection or one atom), delete, copy and paste, undo and redo; a bond drawn onto another
   molecule joins them. Unsaved drawings are recovered after a crash.
 - **Styles** given like ChemDraw's document settings: ACS Document 1996 (14.4 pt bonds, 0.6 pt lines, Helvetica
@@ -54,7 +57,8 @@ BlueDraft until December 2026; drawings saved then open as they are.)
   background if wanted; sizes follow the style.
 
 **For scripts and AI assistants**: a command line (`node cli/bluemoldraft_cli.js`) and an MCP server
-(`node cli/bluemoldraft_mcp.js`) with the same chemistry and drawing, and an agent skill (`skills/bluemoldraft/SKILL.md`).
+(`node cli/bluemoldraft_mcp.js`) with the same chemistry and drawing, energy profiles from tables included, and an
+agent skill (`skills/bluemoldraft/SKILL.md`).
 
 Not there (yet): binary ChemDraw files (`.cdx`), ChemSketch files, a structure-to-name generator beyond chains,
 journal styles other than ACS with verified values. The [review](docs/review-2026-12.md) lists what comes next.

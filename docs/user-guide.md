@@ -49,21 +49,30 @@ superscripts; a charged carbon in a chain shows only its charge.
 ## Energy profiles
 
 Free-energy (or potential-energy) diagrams like those of mechanism papers, drawn **to scale**: every point sits at the
-height of its energy, so the drawing cannot drift from the numbers.
+height of its energy, so the drawing cannot drift from the numbers. The full guide, with the rules of the table and
+worked examples, is [Energy profiles from a table](energy-profiles.md).
 
-![An energy profile made from a table of values](images/energy-profile.png)
+![An energy profile with two pathways, made from a table](images/energy-profile.png)
 
-- **From your values**: Insert › Energy profile from values… Paste or type one point per line — its name, its energy
-  and `TS` for a transition state (names that start with TS are transition states too). Tabs (a table copied from a
-  spreadsheet), semicolons, commas or spaces between the columns; decimal commas and minus signs are understood.
+- **From a table**: Insert › Energy profile from a table… One row per point — its name and its energy; names that
+  start with TS are transition states. Each row is joined to the row above; **From** names the points a row comes
+  from instead (a branch, or a merge), the same name twice is the same point (a pathway joining another), and
+  **Path** names a pathway (its own colour and an entry in the legend). Type the rows, paste them from a spreadsheet,
+  or open a `.csv`, `.tsv`, `.xlsx` or `.ods` file (File › Open of such a file does the same); energies in hartree are
+  converted to kcal mol⁻¹, kJ mol⁻¹ or eV relative to the point you choose. A preview shows the profile as it will
+  print, and mistakes are shown on their rows before anything is drawn.
 
   ```
-  Da3-cf3          0.0
-  Da3-cf1          2.9
-  TS1-Da3-nitro   16.5
-  MS-Da3-nitro     3.8
-  TS2-Da3-MT-si   22.8
-  MS-Da3-MT-si    15.8
+  Name    Energy  From    Path
+  R       0.0             A
+  TS1     18.2
+  INT1    4.5
+  TS2     21.0
+  P       -6.3
+  TS2b    24.5    INT1    B
+  INT2b   2.0
+  TS3b    15.1
+  P               TS3b    B
   ```
 
 - **By hand**, with the energy profile tool (the curve icon in the tool rail, or Insert › Draw an energy profile):
@@ -74,20 +83,23 @@ height of its energy, so the drawing cannot drift from the numbers.
 - **How points are joined**: a transition state is reached by parabolas from the levels on either side (the top is
   smooth, as in the published diagrams); two minima are joined by a dashed line. Click a line to change it (parabola,
   smooth curve, dashed line, solid line), or double-click it to choose.
-- **Adjusting**: drag a point to move it — it takes the energy of its new height (shown with the profile's decimals);
-  hold Shift to move it sideways without changing its energy. Double-click a point to type its name and exact energy,
-  make it a minimum or a transition state, or put its value and name above, below or nowhere. Names take subscripts
-  (`TS_{2}`) and bold or italics (`\bf{…}`, `\it{…}`).
-- **The profile's settings**: double-click the axes. Axis title (`ΔG`, `ΔG_{sol}`, `ΔE`…), unit, a title for the
-  horizontal axis, decimals, the height of one energy unit (3 pt per kcal/mol by default) and the width of the levels,
-  whether to draw the axes, and the table of all the values, to edit them together.
+- **Adjusting**, with the profile tool: drag a level or a top to move the point — it takes the energy of its new
+  height (hold Shift to move it sideways only); drag a value or a name to move just that text; drag the filled handle
+  at the top-right corner of the axes to resize the profile (Shift keeps the proportions). Double-click a point for
+  its name, exact energy, kind, a note (a second line under the name), its pathway and colour, and where its value
+  and name go. Names take subscripts (`TS_{2}`) and bold or italics (`\bf{…}`, `\it{…}`).
+- **The table and settings**: double-click the axes. The table of the profile opens in the editor; what you change
+  there keeps what you did by hand (moved points and texts, colours, line styles), unless you tick *Lay out again*.
+  The settings: axis title (`ΔG`, `ΔG_{sol}`, `ΔE`…), unit, a title for the horizontal axis, decimals, the height of
+  one energy unit (3 pt per kcal/mol by default), the step between columns and the width of the levels, the axes, the
+  legend and the colours of the pathways.
 - **Axes**: they surround the points by themselves; with the profile tool, drag the small squares at the top, at the
   right end and at the corner to make room for the structures you place around the diagram.
-- Values are written above a level and below a top, names (bold) the other way round; a text that would touch a
-  line is moved away from it.
+- Values are written above a level and below a top, names (bold) the other way round; texts keep off the lines and
+  off each other.
 - Profiles are part of the drawing: they are saved in `.bdraft` files, exported with everything else (SVG, PDF, EPS,
-  pictures) and written to ChemDraw XML as ChemDraw lines, curves and text — so ChemDraw shows them — with a tag that
-  BlueMolDraft reads back as an editable profile.
+  pictures) and written to ChemDraw XML as ChemDraw lines, curves and text in the colours of their pathways — so
+  ChemDraw shows them — with a tag that BlueMolDraft reads back as an editable profile.
 
 ## Free drawing (pen)
 

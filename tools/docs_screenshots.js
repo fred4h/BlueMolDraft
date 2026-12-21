@@ -38,20 +38,45 @@ const fs = require('fs');
   // a figure as exported (SVG drawn by the browser)
   const svg = await page.evaluate(() => BD.render.exportSVG(BD.app.activeDoc()));
   fs.writeFileSync(path.join(out, 'scheme.svg'), svg);
-  // an energy profile from a table of values, with the profile tool on (its handles and current point show)
-  await page.evaluate(() => {
+  // an energy profile with two pathways from a table, with the profile tool on (its handles and current point show)
+  const example = n => fs.readFileSync(path.join(root, 'docs', 'examples', n), 'utf8');
+  await page.evaluate(text => {
     const d = BD.app.activeDoc();
-    const rows = BD.profiles.parseTable('Da3-cf3\t0.0\nDa3-cf1\t2.9\nTS1-Da3-nitro\t16.5\nMS-Da3-nitro\t3.8\nTS2-Da3-MT-si\t22.8\nMS-Da3-MT-si\t15.8\nTSP-Da3-MT-si\t21.2\nMSP-Da3-MT-si\t11.6\nMSsi + Da3-cf3\t-3.3').rows;
     d.molecules = []; d.arrows = []; d.annotations = []; d.shapes = [];
-    d.profiles = [BD.profiles.fromRows(rows, 0, 0)];
+    d.profiles = [BD.profiles.fromTable(text, 0, 0).profile];
     d.title = 'Energy profile';
     BD.app.refresh();
-  });
+  }, example('two-pathways.tsv'));
   await page.click('#tool-rail .tool-btn[data-tool="profile"]');
   await page.evaluate(() => BD.app.editor.fitView());
   await page.waitForTimeout(600);
   await page.screenshot({ path: path.join(out, 'energy-profile.png') });
   fs.writeFileSync(path.join(out, 'energy-profile.svg'), await page.evaluate(() => BD.render.exportSVG(BD.app.activeDoc())));
+  // the table editor (Insert › Energy profile from a table) with the same table pasted into it
+  await page.click('[data-dd="dd-insert"]');
+  await page.click('#act-new-profile');
+  await page.waitForSelector('#dlg[open] .pe-grid input');
+  await page.evaluate(text => {
+    const inp = document.querySelector('#dlg .pe-grid input[data-k="name"]'); inp.focus();
+    const dt = new DataTransfer(); dt.setData('text/plain', text);
+    inp.dispatchEvent(new ClipboardEvent('paste', { clipboardData: dt, bubbles: true, cancelable: true }));
+  }, example('two-pathways.tsv'));
+  await page.click('#dlg .pe-grid tbody tr:nth-child(6) input[data-k="energy"]');
+  await page.waitForTimeout(700);
+  await page.screenshot({ path: path.join(out, 'profile-editor.png') });
+  await page.keyboard.press('Escape');
+  // the example tables of docs/energy-profiles.md as they print (ACS style), at twice the size for sharp pictures
+  const shots = [['single-pathway.tsv', 'profile-single.png', {}], ['two-pathways.tsv', 'profile-two-pathways.png', {}],
+    ['three-pathways.tsv', 'profile-three-pathways.png', {}], ['hartree.csv', 'profile-hartree.png', { energies: 'absolute', unit: 'kcal' }]];
+  const fig = await browser.newPage({ deviceScaleFactor: 2 });
+  for (const [table, png, input] of shots) {
+    const svgText = await page.evaluate(([text, input]) => {
+      const r = BD.profiles.fromTable(text, 0, 0, { input });
+      return BD.render.exportSVG({ styleId: 'acs-1996', molecules: [], profiles: [r.profile] }, { margin: 8 });
+    }, [example(table), input]);
+    await fig.setContent(`<body style="margin:0;background:#fff">${svgText}</body>`);
+    await (await fig.$('svg')).screenshot({ path: path.join(out, png) });
+  }
   await browser.close();
   console.log('pictures in', out);
 })();

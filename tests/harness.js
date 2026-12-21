@@ -2,7 +2,7 @@
 'use strict';
 const fs = require('fs'), path = require('path');
 const SRC = path.join(__dirname, '..', 'src');
-const ALL = ['util', 'elements', 'styles', 'imagex', 'draw', 'engine', 'templates', 'profiles', 'shapes', 'render', 'cdxml', 'reactions', 'spectroscopy', 'plugins'];
+const ALL = ['util', 'elements', 'styles', 'imagex', 'zip', 'sheets', 'draw', 'engine', 'templates', 'profiles', 'shapes', 'render', 'cdxml', 'reactions', 'spectroscopy', 'plugins'];
 function load(...names) {
   for (const n of (names.length ? names : ALL)) require(path.join(SRC, n + '.js'));
   const BD = globalThis.BD;

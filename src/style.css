@@ -321,4 +321,54 @@ dialog.bd-dlg::backdrop { background: rgba(4, 8, 16, 0.55); }
 .bd-dlg .dlg-grid { display: grid; grid-template-columns: max-content 1fr; gap: 6px 10px; align-items: center; margin-bottom: 6px; }
 .bd-dlg .dlg-grid .dlg-label { white-space: nowrap; }
 .bd-dlg .dlg-error { color: var(--bad, #ef4444); }
+
+/* the table of an energy profile (BD.profileEditor): grid, preview, settings */
+dialog.bd-dlg.xwide { width: min(1120px, 97vw); }
+.bd-dlg.pe-dlg .dlg-body { max-height: 80vh; }
+.pe { display: grid; gap: 10px; }
+.pe-main { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(260px, 1fr); gap: 12px; align-items: start; }
+.pe-tools { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; margin-bottom: 6px; }
+.pe-tools .pe-gap { flex: 1; }
+.pe-tools .pe-more { margin: 0 0 0 6px; }
+.pe-grid-wrap { max-height: 42vh; overflow: auto; border: 1px solid var(--line); border-radius: 8px; background: var(--panel-2); }
+.pe-grid { border-collapse: collapse; width: 100%; font-size: 12px; }
+.pe-grid th { position: sticky; top: 0; z-index: 1; background: var(--panel-3); color: var(--muted); font-weight: 600; text-align: left; padding: 4px 6px; border-bottom: 1px solid var(--line-2); white-space: nowrap; cursor: help; }
+.pe-grid td { padding: 0; border-bottom: 1px solid var(--line); border-right: 1px solid var(--line); }
+.pe-grid .pe-n { width: 2.2em; text-align: right; color: var(--faint); padding: 0 6px; font-variant-numeric: tabular-nums; cursor: default; }
+.pe-grid input { width: 100%; min-width: 3.5em; box-sizing: border-box; border: 0; background: transparent; color: var(--text); font: 12px var(--mono); padding: 4px 6px; outline: none; }
+.pe-grid input:focus { background: var(--accent-soft); box-shadow: inset 0 0 0 1.5px var(--accent); }
+.pe-grid input::placeholder { color: var(--faint); font-style: italic; }
+.pe-grid input[data-k=name], .pe-grid input[data-k=from], .pe-grid input[data-k=note] { min-width: 7.5em; }
+.pe-grid input[data-k=energy] { min-width: 5em; }
+.pe-grid input[data-k=path], .pe-grid input[data-k=line] { min-width: 4.5em; }
+.pe-grid tr.cur .pe-n { color: var(--accent); font-weight: 700; }
+.pe-grid tr.bad td { background: rgba(255, 107, 107, 0.13); }
+.pe-grid tr.warn td { background: rgba(255, 181, 77, 0.10); }
+.pe-msgs { margin-top: 6px; font-size: 11.5px; max-height: 9.5em; overflow: auto; border-radius: 6px; }
+.pe-msgs p { margin: 2px 0; padding-left: 15px; position: relative; }
+.pe-msgs p::before { position: absolute; left: 2px; font-weight: 700; }
+.pe-msgs .pe-err { color: var(--bad); }
+.pe-msgs .pe-err::before { content: '×'; }
+.pe-msgs .pe-warn { color: var(--warn); }
+.pe-msgs .pe-warn::before { content: '!'; }
+.pe-msgs .pe-note { color: var(--muted); }
+.pe-msgs .pe-note::before { content: 'i'; font-style: italic; }
+.pe-msgs.flash { animation: pe-flash 0.5s ease 2; }
+@keyframes pe-flash { 50% { background: rgba(255, 107, 107, 0.2); } }
+.pe-preview { border: 1px solid var(--line); border-radius: 8px; padding: 6px; background: var(--panel-2); }
+.pe-img { display: block; width: 100%; height: 320px; object-fit: contain; border-radius: 4px; transition: opacity 0.15s; }
+.pe-img.stale { opacity: 0.35; }
+.pe-cap { text-align: center; }
+.pe-settings { border-top: 1px solid var(--line); padding-top: 8px; }
+.bd-dlg .dlg-grid.pe-cols { grid-template-columns: max-content minmax(0, 1fr) max-content minmax(0, 1fr); }
+.pe-paths-wrap { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; margin: 2px 0 6px; }
+.pe-paths { display: flex; flex-wrap: wrap; gap: 6px; }
+.pe-path { display: inline-flex; align-items: center; gap: 5px; border: 1px solid var(--line); border-radius: 999px; padding: 2px 4px 2px 3px; font-size: 12px; }
+.pe-path input[type=color] { width: 22px; height: 22px; padding: 0; border: 0; background: none; cursor: pointer; }
+.pe-path .pe-auto { height: 18px; padding: 0 6px; font-size: 10.5px; }
+.pe-path .pe-auto:disabled { opacity: 0.4; cursor: default; }
+@media (max-width: 860px) {
+  .pe-main { grid-template-columns: 1fr; }
+  .bd-dlg .dlg-grid.pe-cols { grid-template-columns: max-content minmax(0, 1fr); }
+}
 .tool-btn svg { width: 18px; height: 14px; display: block; margin: 0 auto; }

@@ -74,7 +74,11 @@
       for (const ca of (d.curvedArrows || [])) if (distPtSeg(wx, wy, ca.x1, ca.y1, ca.x2, ca.y2) < tol * 2.5) return { kind: 'curved', obj: ca, list: 'curvedArrows' };
       const S = style();
       for (const sh of (d.shapes || [])) { const h = BD.shapes.hit(sh, wx, wy, tol * 0.6, editShape === sh.id); if (h) return { kind: 'shape', obj: sh, list: 'shapes', part: h }; }
-      for (const prof of (d.profiles || [])) { const h = BD.profiles.hit(prof, wx, wy, S, tol * 0.6); if (h) return { kind: 'profile', obj: prof, list: 'profiles', part: h }; }
+      for (const prof of (d.profiles || [])) {
+        // the profile being drawn on with the profile tool shows its handles (axes, resize)
+        const h = BD.profiles.hit(prof, wx, wy, S, tol * 0.6, { handles: tool === 'profile' && prof.id === curProfile });
+        if (h) return { kind: 'profile', obj: prof, list: 'profiles', part: h };
+      }
       for (const ann of (d.annotations || [])) {
         if (ann.kind === 'text') {
           const w = BD.draw.measure(String(ann.text || '').split('\n')[0], ann.size || S.captionFontSize, S.family || 'sans', false);
@@ -243,15 +247,24 @@
 
     // ---------------------------------------------------------------- energy profiles and pen curves
     const profileById = id => (doc().profiles || []).find(p => p.id === id) || null;
-    /** Double-click on a profile: a point (or its text), a line, or the profile's settings and values. */
+    /** Double-click on a profile: a point (or its text), a line, or the profile's table and settings. */
     async function editProfilePart(prof, part) {
-      const S = style();
       if (part.part === 'point' || part.part === 'label') {
         const q = part.point, res = await BD.figureUI.editPoint(prof, q);
         if (!res) return;
         api.pushSnapshot();
         if (res === 'delete') { BD.profiles.removePoint(prof, q.id); if (curPoint === q.id) curPoint = null; }
-        else { Object.assign(q, { name: res.name, kind: res.kind, valuePos: res.valuePos, namePos: res.namePos }); if (res.e !== null) q.e = res.e; }
+        else {
+          // a text placed by hand goes back to its place when asked, or when its side is chosen again
+          const labels = Object.assign({}, q.labels);
+          if (res.resetLabels) { delete labels.value; delete labels.name; }
+          if ((res.valuePos || null) !== (q.valuePos || null)) delete labels.value;
+          if ((res.namePos || null) !== (q.namePos || null)) delete labels.name;
+          // the lines into the point were on its pathway: they change with it
+          if ((res.path || '') !== (q.path || '')) for (const l of prof.links) if (l.b === q.id && (l.path || '') === (q.path || '')) l.path = res.path;
+          Object.assign(q, { name: res.name, kind: res.kind, note: res.note, path: res.path, color: res.color, valuePos: res.valuePos, namePos: res.namePos, labels });
+          if (res.e !== null) q.e = res.e;
+        }
         changed();
       } else if (part.part === 'link') {
         const res = await BD.figureUI.editLink(prof, part.link);
@@ -260,13 +273,27 @@
         if (res === 'delete') prof.links = prof.links.filter(l => l !== part.link); else part.link.style = res.style;
         changed();
       } else {
-        const res = await BD.figureUI.editProfile(prof, S);
+        const res = await BD.profileEditor.open({ profile: prof, styleId: doc().styleId });
         if (!res) return;
         api.pushSnapshot();
         if (res === 'delete') { doc().profiles = doc().profiles.filter(p => p !== prof); if (curProfile === prof.id) curProfile = curPoint = null; }
-        else { Object.assign(prof, res.settings); if (res.rows.length) BD.profiles.applyRows(prof, res.rows); }
+        else applyProfileTable(prof, res);
         changed();
       }
+    }
+    /** What the table editor returned, into a profile: the table again (keeping what was done by hand), or a new layout. */
+    function applyProfileTable(prof, res) {
+      if (res.relayout) {
+        const r = BD.profiles.fromTable(res.text, prof.x, prof.y, { input: res.input, settings: res.settings });
+        if (!r.profile) return r;
+        Object.assign(prof, r.profile, { id: prof.id, axisBox: null });
+      } else {
+        const r = BD.profiles.applyTable(prof, res.text, { input: res.input, settings: res.settings });
+        if (r.errors.length) return r;
+      }
+      prof.paths = res.paths || {};
+      if (curPoint && !BD.profiles.pointById(prof, curPoint)) curPoint = null;
+      return { errors: [] };
     }
     async function editShapeDialog(sh) {
       const res = await BD.figureUI.editShape(sh);
@@ -275,6 +302,12 @@
       if (res === 'delete') { doc().shapes = doc().shapes.filter(x => x !== sh); if (editShape === sh.id) editShape = null; }
       else Object.assign(sh, res);
       changed();
+    }
+    /** Dragging a text of a point (its value, or its name with its note): it starts from where it is drawn now. */
+    function labelDrag(prof, part, e) {
+      const labs = BD.profiles.labelsOf(prof, part.point, style());
+      const lab = labs.find(l => l.role === part.role) || labs.find(l => l.role === 'note');
+      return { kind: 'profile-label', prof, point: part.point, role: part.role, off0: lab ? lab.off : [0, 0], sx: e.clientX, sy: e.clientY, moved: false };
     }
     /** A profile made elsewhere (the values dialog): in the middle of an empty view, else below what is drawn. */
     function insertProfile(prof) {
@@ -446,7 +479,8 @@
         }
         const obj = objectAt(w.x, w.y);
         if (obj && obj.kind === 'profile' && e.shiftKey && (obj.part.part === 'point' || obj.part.part === 'label')) {
-          drag = { kind: 'profile-point', prof: obj.obj, point: obj.part.point, sx: e.clientX, sy: e.clientY, x0: obj.part.point.x, e0: obj.part.point.e, moved: false };
+          drag = obj.part.part === 'label' ? labelDrag(obj.obj, obj.part, e)
+            : { kind: 'profile-point', prof: obj.obj, point: obj.part.point, sx: e.clientX, sy: e.clientY, x0: obj.part.point.x, e0: obj.part.point.e, moved: false };
           return;
         }
         if (obj && obj.kind === 'shape' && editShape === obj.obj.id && (obj.part.part === 'anchor' || obj.part.part === 'handle')) {
@@ -502,11 +536,14 @@
           curProfile = prof.id;
           if (part.part === 'point' || part.part === 'label') {
             curPoint = part.point.id;
-            drag = { kind: 'profile-point', prof, point: part.point, sx: e.clientX, sy: e.clientY, x0: part.point.x, e0: part.point.e, moved: false };
+            // a level or a top moves the point; a value, a name or a note moves that text alone
+            drag = part.part === 'label' ? labelDrag(prof, part, e)
+              : { kind: 'profile-point', prof, point: part.point, sx: e.clientX, sy: e.clientY, x0: part.point.x, e0: part.point.e, moved: false };
             render();
             return;
           }
           if (part.part === 'link') { api.pushSnapshot(); part.link.style = BD.profiles.nextStyle(prof, part.link); changed(); return; }
+          if (part.part === 'axis-scale') { drag = { kind: 'profile-scale', prof, saved: BD.profiles.saveShape(prof, style()), moved: false }; render(); return; }
           if (/^axis-/.test(part.part)) { drag = { kind: 'profile-axis', prof, which: part.part, moved: false }; render(); return; }
           render();   // the axes or a title: this profile becomes the one drawn on (double-click: its settings)
           return;
@@ -609,7 +646,9 @@
         const h = hitTest(w.x, w.y);
         const o = h.atomHit || h.bondHit ? null : objectAt(w.x, w.y);
         hover = { atom: h.atomHit, bond: h.atomHit ? null : h.bondHit, obj: o };
-        svg.style.cursor = tool === 'pan' ? 'grab' : (h.atomHit || h.bondHit || o) ? 'pointer' : tool === 'select' ? 'default' : 'crosshair';
+        const pp = o && o.kind === 'profile' ? o.part.part : null;
+        svg.style.cursor = tool === 'pan' ? 'grab' : pp === 'axis-scale' ? 'nesw-resize' : pp && tool === 'profile' && /^axis-(top|right|corner)$/.test(pp) ? 'move'
+          : pp === 'label' && tool === 'profile' ? 'move' : (h.atomHit || h.bondHit || o) ? 'pointer' : tool === 'select' ? 'default' : 'crosshair';
         // the pen's next segment follows the pointer
         const sh = penShape && (doc().shapes || []).find(x => x.id === penShape);
         if (tool === 'pen' && sh && sh.points.length) {
@@ -625,6 +664,22 @@
         drag.point.x = +(drag.x0 + dxs / zoom).toFixed(2);
         // the energy follows only a clear vertical move (and never with Shift), so spacing points out keeps their values
         drag.point.e = e.shiftKey || Math.abs(dys) < 5 ? drag.e0 : BD.profiles.snapE(drag.e0 - dys / zoom / drag.prof.scale, drag.prof.decimals);
+        requestRender();
+        return;
+      }
+      if (drag.kind === 'profile-label') {
+        const dxs = e.clientX - drag.sx, dys = e.clientY - drag.sy;
+        if (!drag.moved) { if (Math.hypot(dxs, dys) < 3) return; api.pushSnapshot(); drag.moved = true; }
+        // Shift keeps the text in line with where it was (horizontally or vertically)
+        const lock = e.shiftKey ? (Math.abs(dxs) > Math.abs(dys) ? [1, 0] : [0, 1]) : [1, 1];
+        drag.point.labels = Object.assign({}, drag.point.labels, { [drag.role]: [+(drag.off0[0] + lock[0] * dxs / zoom).toFixed(2), +(drag.off0[1] + lock[1] * dys / zoom).toFixed(2)] });
+        requestRender();
+        return;
+      }
+      if (drag.kind === 'profile-scale') {
+        if (!drag.moved) { api.pushSnapshot(); drag.moved = true; }
+        // the top-right corner of the axes follows the pointer; Shift keeps the proportions
+        BD.profiles.resizeTo(drag.prof, drag.saved, style(), w.x, w.y, e.shiftKey);
         requestRender();
         return;
       }
@@ -746,7 +801,7 @@
       const d = doc();
       if (d0.kind === 'pan') return;
       if (d0.kind === 'tlc-spot') { if (d0.moved) changed(); return; }
-      if (d0.kind === 'profile-point' || d0.kind === 'profile-axis' || d0.kind === 'shape-edit') { if (d0.moved) changed(); else render(); return; }
+      if (/^profile-(point|axis|label|scale)$/.test(d0.kind) || d0.kind === 'shape-edit') { if (d0.moved) changed(); else render(); return; }
       if (d0.kind === 'pen-point') { api.onDocChanged(); render(); return; }
       if (d0.kind === 'move-atoms' || d0.kind === 'move-obj') {
         if (d0.moved) {
