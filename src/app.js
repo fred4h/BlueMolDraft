@@ -1421,7 +1421,7 @@
         <div class="k">Curved arrows</div><div class="v">Shift while drawing, or double-click one, for a fishhook (one electron)</div>
         <div class="k">Text</div><div class="v">CH_{2}Cl_{2} for subscripts, mol^{−1} for superscripts, \\alpha \\Delta for Greek</div>
         <div class="k">TLC plates</div><div class="v">Drag a spot up or down for its Rf; Shift+drag makes it tail</div>
-        <div class="k">Energy profile tool</div><div class="v">Click for a minimum (a level), Shift+click for a transition state; each new point is joined to the last one (a parabola to a transition state, a dashed line between minima). Drag a point to move it (Shift keeps its energy), click a line to change how it is drawn, double-click a point to name it or type its energy, double-click the axes for the settings and a table of all the values; Esc starts a new profile. Insert › Energy profile from values builds one from a table</div>
+        <div class="k">Energy profile tool</div><div class="v">Click for a minimum (a level), Shift+click for a transition state; each new point is joined to the last one (a parabola to a transition state, a dashed line between minima). Drag a level or a top to move the point (Shift keeps its energy), drag a value or a name to move that text, drag the filled corner handle to resize the profile (Shift keeps its proportions), click a line to change how it is drawn, double-click a point for its name, energy, note, pathway and colour, double-click the axes for the table of the profile and its settings; Esc starts a new profile. Insert › Energy profile from a table (or File › Open of a .csv, .xlsx or .ods file) builds a profile with branches from a table</div>
         <div class="k">Pen tool</div><div class="v">Click for corners, drag for smooth curves, Shift for 15° steps; click the first point to close the curve; double-click or Enter to finish; drag a curve's points and handles to change it (Alt: one handle alone); double-click a curve for dashes, bold and arrowheads</div>
       </div>
     `);
@@ -1436,6 +1436,7 @@
     try {
       if (h.size > 64 * 1048576) throw new Error('the file is larger than 64 MB');
       const bytes = await h.read();
+      if (isTableFile(h.name)) { await newProfileFromTable({ name: h.name, bytes }); return; }
       importAnyText(decodeText(bytes), h.name, /\.bdraft$/i.test(h.name) ? h.fileId : null);
     } catch (e) { toast('Could not open ' + h.name + ': ' + e.message, true); }
   }
@@ -1450,7 +1451,12 @@
   function openBrowserFiles(files) {
     for (const f of Array.from(files || [])) {
       const rd = new FileReader();
-      rd.onload = () => { try { importAnyText(decodeText(new Uint8Array(rd.result)), f.name); } catch (err) { toast('Could not open ' + f.name + ': ' + err.message, true); } };
+      rd.onload = () => {
+        try {
+          if (isTableFile(f.name)) newProfileFromTable({ name: f.name, bytes: new Uint8Array(rd.result) });
+          else importAnyText(decodeText(new Uint8Array(rd.result)), f.name);
+        } catch (err) { toast('Could not open ' + f.name + ': ' + err.message, true); }
+      };
       rd.readAsArrayBuffer(f);
     }
   }
@@ -1575,18 +1581,23 @@
     try { await up.install(); } catch (e) { const m = String((e && e.message) || e); toast('The update was not installed. ' + updateErrorText(m) + ' (' + m + ')', true); }
   }
 
-  /** Insert › Energy profile from values: a table of names and energies becomes a profile drawn to scale. */
-  async function newProfileFromValues() {
-    const d = activeDoc(), S = BD.styles.get(d.styleId);
-    const res = await BD.figureUI.newProfile(S);
-    if (!res) return;
-    if (!res.rows.length) { toast(res.errors.length ? res.errors[0] : 'No values: one point per line, its name and its energy.', true); return; }
-    const prof = BD.profiles.fromRows(res.rows, 0, 0, res.settings);
-    editor.insertProfile(prof);
+  /** Insert › Energy profile from a table: names and energies (typed, pasted or opened from a file) become a profile
+   *  drawn to scale, with its branches. file: {name, bytes} of a table opened with File › Open. */
+  async function newProfileFromTable(file) {
+    const d = activeDoc();
+    const res = await BD.profileEditor.open({ styleId: d.styleId, file: file && file.bytes ? file : null });
+    if (!res || res === 'delete') return;
+    const r = BD.profiles.fromTable(res.text, 0, 0, { input: res.input, settings: res.settings });
+    if (!r.profile) { toast(r.errors[0] || 'The table has no points.', true); return; }
+    r.profile.paths = res.paths || {};
+    editor.insertProfile(r.profile);
     setRailTool('profile');
     editor.fitView();
-    toast(`Energy profile with ${res.rows.length} points` + (res.errors.length ? ` (${res.errors.length} line${res.errors.length > 1 ? 's' : ''} skipped: ${res.errors[0]})` : ''));
+    const n = r.profile.points.length, paths = BD.profiles.pathsOf(r.profile).length;
+    toast(`Energy profile with ${n} point${n > 1 ? 's' : ''}` + (paths > 1 ? ` on ${paths} pathways` : '') + (r.warnings.length ? ` (${r.warnings.length} note${r.warnings.length > 1 ? 's' : ''}: ${r.warnings[0]})` : ''));
   }
+  /** Tables (CSV, TSV, Excel, OpenDocument) open as a new energy profile. */
+  const isTableFile = name => /\.(csv|tsv|xlsx|xlsm|ods)$/i.test(String(name || ''));
 
   // ---------------- Boot & Event Wiring ----------------
   function setRailTool(t) {
@@ -1670,7 +1681,7 @@
     $('#act-copy-mol').onclick = need(m => copyText(BD.engine.toMol(m), 'Copied the molfile'));
     $('#act-copy-cdxml').onclick = () => copyText(BD.cdxml.toCDXML(activeDoc()), 'Copied ChemDraw XML');
     $('#act-copy-svg').onclick = () => copyText(BD.render.exportSVG(activeDoc(), { transparent: state.figure.transparent }), 'Copied SVG');
-    $('#act-new-profile').onclick = newProfileFromValues;
+    $('#act-new-profile').onclick = () => newProfileFromTable();
     $('#act-profile-tool').onclick = () => setRailTool('profile');
     $('#act-pen-tool').onclick = () => setRailTool('pen');
     $('#act-clear').onclick = () => {
@@ -1760,7 +1771,7 @@
 
     // tools
     const TOOL_HINTS = {
-      profile: 'Profile: click = minimum · Shift+click = transition state · drag = move · double-click = name, values, settings · Esc = new profile',
+      profile: 'Profile: click = minimum · Shift+click = transition state · drag a level = move it · drag a text = move the text · corner handle = resize · double-click = edit (the axes: the table) · Esc = new profile',
       pen: 'Pen: click = corner · drag = curve · Shift = 15° · click the first point = close · double-click or Enter = finish'
     };
     $$('#tool-rail .tool-btn').forEach(btn => {

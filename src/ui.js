@@ -1,7 +1,8 @@
 /* BlueMolDraft — dialogs (BD.ui): dialog, prompt and confirm drawn in the page, so they look and work the same in a
  * browser and in each system's web engine (window.prompt is missing from some desktop web views).
  *   dialog({title, body, buttons: [{label, value, primary}], wide, focus}) → Promise of the value of the button
- *     pressed (null when closed with Esc or ×);
+ *     pressed (null when closed with Esc or ×); a button whose value function returns KEEP_OPEN leaves the dialog
+ *     open (a form with mistakes); wide: true or 'x' (wider still);
  *   prompt(title, label, value, {placeholder, hint, multiline}) → Promise of the text, or null;
  *   confirm(title, text, {ok, cancel, danger}) → Promise of true or false.
  * body is a Node or plain text (never parsed as HTML). */
@@ -33,11 +34,12 @@
   }
 
   let current = null;
+  const KEEP_OPEN = Symbol('keep the dialog open');
   function dialog(o) {
     o = o || {};
     if (current) current.close(null);
     return new Promise(resolve => {
-      const dlg = el('dialog', { id: 'dlg', class: 'bd-dlg' + (o.wide ? ' wide' : '') });
+      const dlg = el('dialog', { id: 'dlg', class: 'bd-dlg' + (o.wide ? ' wide' : '') + (o.wide === 'x' ? ' xwide' : '') + (o.className ? ' ' + o.className : '') });
       const close = v => {
         if (!dlg.isConnected) return;
         try { dlg.close(); } catch (e) { /* not open */ }
@@ -47,16 +49,17 @@
       };
       const head = el('div.dlg-head', el('h2', o.title || ''), el('button.dlg-x', { type: 'button', title: 'Close', onclick: () => close(null) }, '×'));
       const body = el('div.dlg-body', typeof o.body === 'string' ? el('p', o.body) : o.body);
+      const press = b => { const v = typeof b.value === 'function' ? b.value() : b.value; if (v !== KEEP_OPEN) close(v); };
       const btns = (o.buttons || [{ label: 'Close', value: null, primary: true }]).map(b =>
-        el('button.btn' + (b.primary ? '.accent' : '') + (b.danger ? '.danger' : ''), { type: 'button', onclick: () => close(typeof b.value === 'function' ? b.value() : b.value) }, b.label));
+        el('button.btn' + (b.primary ? '.accent' : '') + (b.danger ? '.danger' : ''), { type: 'button', onclick: () => press(b) }, b.label));
       const foot = el('div.dlg-foot', btns);
       dlg.append(head, body, foot);
       dlg.addEventListener('cancel', e => { e.preventDefault(); close(null); });
       dlg.addEventListener('keydown', e => {
-        if (e.key === 'Enter' && !e.shiftKey && e.target && e.target.tagName === 'INPUT') {
-          const p = (o.buttons || []).find(b => b.primary);
-          if (p) { e.preventDefault(); close(typeof p.value === 'function' ? p.value() : p.value); }
-        }
+        // Enter in a field, or Ctrl+Enter (⌘↩) anywhere: the primary button
+        if (e.key !== 'Enter' || e.defaultPrevented) return;
+        const p = (o.buttons || []).find(b => b.primary);
+        if (p && (e.ctrlKey || e.metaKey || (!e.shiftKey && e.target && e.target.tagName === 'INPUT'))) { e.preventDefault(); press(p); }
       });
       document.body.appendChild(dlg);
       current = { dlg, close };
@@ -83,5 +86,5 @@
       .then(v => v === true);
   }
 
-  BD.ui = { el, dialog, prompt, confirm, isOpen: () => !!current };
+  BD.ui = { el, dialog, prompt, confirm, KEEP_OPEN, isOpen: () => !!current };
 })(typeof window !== 'undefined' ? window : globalThis);

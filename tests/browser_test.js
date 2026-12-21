@@ -349,21 +349,89 @@ function serve(dir) {
   await page.keyboard.press('Control+z');
   await sleep(150);
   check('undo removes it', await ev(() => BD.app.activeDoc().profiles.length === 1));
-  // Insert › Energy profile from values
+  // a text of a point dragged with the profile tool moves alone; the corner handle resizes the profile
+  const nameLab = await ev(() => { const p = BD.app.activeDoc().profiles[0], q = p.points[2], l = BD.profiles.labelsOf(p, q, BD.styles.get('acs-1996')).find(x => x.role === 'name'); return { x: l.x, y: (l.box[1] + l.box[3]) / 2, px: q.x, e: q.e }; });
+  p = await toScreen(nameLab.x, nameLab.y);
+  await page.mouse.move(p.x, p.y); await page.mouse.down(); await page.mouse.move(p.x + 30, p.y - 20, { steps: 5 }); await page.mouse.up();
+  await sleep(150);
+  const moved = await ev(() => { const q = BD.app.activeDoc().profiles[0].points[2]; return { labels: q.labels, x: q.x, e: q.e }; });
+  check('dragging a name moves the name, not the point', moved.labels && moved.labels.name && moved.labels.name[0] > 5 && moved.x === nameLab.px && moved.e === nameLab.e, moved);
+  const corner = await ev(() => { const p = BD.app.activeDoc().profiles[0], B = BD.profiles.axesBox(p, BD.styles.get('acs-1996')); return { x: B.x1, y: B.y0, scale: p.scale, x0: B.x0, y1: B.y1 }; });
+  p = await toScreen(corner.x, corner.y);
+  await page.mouse.move(p.x, p.y); await page.mouse.down(); await page.mouse.move(p.x + 60, p.y - 40, { steps: 6 }); await page.mouse.up();
+  await sleep(150);
+  const rs = await ev(() => { const p = BD.app.activeDoc().profiles[0], B = BD.profiles.axesBox(p, BD.styles.get('acs-1996')); return { x: B.x1, y: B.y0, scale: p.scale, x0: B.x0, y1: B.y1 }; });
+  check('the corner handle resizes the profile; the bottom-left corner stays', rs.x > corner.x + 20 && rs.scale > corner.scale && Math.abs(rs.x0 - corner.x0) < 0.5 && Math.abs(rs.y1 - corner.y1) < 0.5, [corner, rs]);
+  await page.keyboard.press('Control+z');
+  await sleep(150);
+  check('…and undo brings the size back', await ev(s0 => Math.abs(BD.app.activeDoc().profiles[0].scale - s0) < 1e-9, corner.scale));
+  // Insert › Energy profile from a table: paste a table with a branch into the grid
+  const pasteInto = (sel, text) => ev(([sel, text]) => {
+    const inp = document.querySelector(sel); inp.focus();
+    const dt = new DataTransfer(); dt.setData('text/plain', text);
+    inp.dispatchEvent(new ClipboardEvent('paste', { clipboardData: dt, bubbles: true, cancelable: true }));
+  }, [sel, text]);
   await menu('dd-insert', 'act-new-profile');
-  await page.waitForSelector('#dlg[open] #dlg-pf-rows', { timeout: 5000 }).catch(() => {});
-  await page.fill('#dlg-pf-rows', 'Da3-cf3\t0.0\nDa3-cf1\t2.9\nTS1-Da3-nitro\t16.5\nMS-Da3-nitro\t3.8\nTS2-Da3-MT-si\t22.8\nMS-Da3-MT-si\t15.8').catch(() => {});
-  await page.fill('#dlg-pf-q', 'ΔG_{sol}').catch(() => {});
-  await page.click('#dlg[open] .dlg-foot button:has-text("Create")').catch(() => {});
+  await page.waitForSelector('#dlg[open] .pe-grid input', { timeout: 5000 }).catch(() => {});
+  await pasteInto('#dlg .pe-grid tbody tr:first-child input[data-k="name"]', 'Name\tΔG (kcal/mol)\tType\tFrom\tPath\nR\t0.0\t\t\tA\nRC\t-1.2\nTS1-ox\t17.4\nINT1-ox\t5.1\nTS2-ox\t21.6\nP\t-4.5\nTS2b\t24.0\t\tINT1-ox\tB\nINT2b\t2.0\nTS3b\t15.1\nP\t\t\tTS3b\tB');
+  await sleep(400);
+  let grid = await ev(() => ({ rows: [...document.querySelectorAll('#dlg .pe-grid tbody tr')].filter(tr => tr.querySelector('input').value).length, img: (document.querySelector('#dlg .pe-img').getAttribute('src') || '').slice(0, 30),
+    from: document.querySelector('#dlg .pe-grid tbody tr:nth-child(7) input[data-k="from"]').value, chips: document.querySelectorAll('#dlg .pe-path').length }));
+  check('the table editor: a pasted block fills the grid by its header', grid.rows === 10 && grid.from === 'INT1-ox', grid);
+  check('…with a live preview and a colour for each pathway', /^data:image\/svg\+xml/.test(grid.img) && grid.chips === 2, grid);
+  // Enter goes down a row and keeps the dialog open
+  await page.click('#dlg .pe-grid tbody tr:nth-child(2) input[data-k="energy"]');
+  await page.keyboard.press('Enter');
+  check('Enter in the grid goes down a row', await ev(() => document.activeElement && document.activeElement.dataset.k === 'energy' && document.activeElement.closest('tr').dataset.i === '2' && !!document.querySelector('#dlg[open]')));
+  // a mistake: reported on its row, and OK keeps the dialog open
+  await page.fill('#dlg .pe-grid tbody tr:nth-child(3) input[data-k="energy"]', '17,4x');
   await sleep(300);
-  pf = await ev(() => { const ps = BD.app.activeDoc().profiles, p = ps[ps.length - 1]; return { count: ps.length, n: p.points.length, ts: p.points.filter(q => q.kind === 'ts').length, q: p.quantity }; });
-  check('Insert › Energy profile from values: a profile from a pasted table', pf.count === 2 && pf.n === 6 && pf.ts === 2 && pf.q === 'ΔG_{sol}', pf);
+  check('a mistake is reported with its row', await ev(() => /row 3: the energy “17,4x” is not a number/.test(document.querySelector('#dlg .pe-msgs').textContent) && document.querySelector('#dlg .pe-grid tbody tr:nth-child(3)').classList.contains('bad')));
+  await page.click('#dlg[open] .dlg-foot button:has-text("Create")');
+  await sleep(200);
+  check('…and Create waits until it is corrected', await ev(() => !!document.querySelector('#dlg[open]') && BD.app.activeDoc().profiles.length === 1));
+  await page.fill('#dlg .pe-grid tbody tr:nth-child(3) input[data-k="energy"]', '17,4');
+  await page.fill('#dlg .pe-settings input[placeholder^="ΔG"]', 'ΔG_{sol}');
+  await page.click('#dlg[open] .dlg-foot button:has-text("Create")');
+  await sleep(400);
+  pf = await ev(() => { const ps = BD.app.activeDoc().profiles, p = ps[ps.length - 1]; return { count: ps.length, n: p.points.length, ts: p.points.filter(q => q.kind === 'ts').length, q: p.quantity, paths: BD.profiles.pathsOf(p).join(), e: p.points[2].e }; });
+  check('Insert › Energy profile from a table: a profile with two pathways', pf.count === 2 && pf.n === 9 && pf.ts === 4 && pf.q === 'ΔG_{sol}' && pf.paths === 'A,B' && pf.e === 17.4, pf);
   check('…placed below what was drawn, not over it', await ev(() => { const [a, b] = BD.app.activeDoc().profiles, S = BD.styles.get('acs-1996'); return BD.profiles.axesBox(b, S).y0 > BD.profiles.axesBox(a, S).y1; }));
+  // double-click on the axes: the table of the profile; a changed energy keeps a point moved by hand
+  await ev(() => { const ps = BD.app.activeDoc().profiles, p = ps[ps.length - 1]; p.points.find(q => q.name === 'TS2b').x += 25; });
+  const axis = await ev(() => { const ps = BD.app.activeDoc().profiles, B = BD.profiles.axesBox(ps[ps.length - 1], BD.styles.get('acs-1996')); return { x: B.x0, y: (B.y0 + B.y1) / 2 }; });
+  p = await toScreen(axis.x, axis.y);
+  await page.mouse.dblclick(p.x, p.y);
+  await page.waitForSelector('#dlg[open] .pe-grid input', { timeout: 5000 }).catch(() => {});
+  const tbl = await ev(() => [...document.querySelectorAll('#dlg .pe-grid tbody tr')].map(tr => tr.querySelector('input[data-k="name"]').value + ':' + tr.querySelector('input[data-k="from"]').value).filter(v => v !== ':').join(' '));
+  check('double-click on the axes: the table of the profile, From only where needed', tbl === 'R: RC: TS1-ox: INT1-ox: TS2-ox: TS2b:INT1-ox INT2b: TS3b: P:TS2-ox, TS3b', tbl);
+  const row = await ev(() => [...document.querySelectorAll('#dlg .pe-grid tbody tr')].findIndex(tr => tr.querySelector('input[data-k="name"]').value === 'TS2b') + 1);
+  await page.fill(`#dlg .pe-grid tbody tr:nth-child(${row}) input[data-k="energy"]`, '26');
+  await page.click('#dlg[open] .dlg-foot button:has-text("OK")');
+  await sleep(300);
+  const kept = await ev(() => { const ps = BD.app.activeDoc().profiles, p = ps[ps.length - 1], q = p.points.find(x => x.name === 'TS2b'), r = p.points.find(x => x.name === 'INT1-ox'); return { e: q.e, dx: q.x - r.x, step: BD.profiles.stepOf(p) }; });
+  check('…a new energy, and the point moved by hand stays where it was', kept.e === 26 && Math.abs(kept.dx - kept.step - 25) < 1e-6, kept);
+  // a table from a spreadsheet file (Open a table…, and File › Open of an .xlsx)
+  await menu('dd-insert', 'act-new-profile');
+  await page.waitForSelector('#dlg[open] .pe-grid input', { timeout: 5000 }).catch(() => {});
+  await page.setInputFiles('#dlg input[type=file]', path.join(ROOT, 'tests', 'fixtures', 'profile-table.ods'));
+  await sleep(500);
+  grid = await ev(() => ({ rows: [...document.querySelectorAll('#dlg .pe-grid tbody tr')].filter(tr => tr.querySelector('input').value).length, msg: document.querySelector('#dlg .pe-msgs').textContent }));
+  check('Open a table…: an OpenDocument spreadsheet', grid.rows === 9 && /Opened profile-table\.ods: 9 rows/.test(grid.msg) && /first sheet with values, “Profile”/.test(grid.msg), grid);
+  await page.keyboard.press('Escape');
+  await sleep(150);
+  await page.setInputFiles('#file-input', path.join(ROOT, 'tests', 'fixtures', 'profile-table.xlsx'));
+  await page.waitForSelector('#dlg[open] .pe-grid input', { timeout: 5000 }).catch(() => {});
+  await sleep(400);
+  check('File › Open of an Excel table: a new energy profile from it', await ev(() => [...document.querySelectorAll('#dlg .pe-grid tbody tr')].filter(tr => tr.querySelector('input').value).length === 9));
+  await page.keyboard.press('Control+Enter');
+  await sleep(400);
+  check('…Ctrl+Enter creates it', await ev(() => BD.app.activeDoc().profiles.length === 3 && !document.querySelector('#dlg[open]')));
   await shot('06-energy-profiles');
   const svgFig = await download(() => menu('dd-file', 'act-export-svg'));
-  check('profiles are exported', /TS1-Da3-nitro/.test(svgFig.bytes.toString()) && /stroke-dasharray/.test(svgFig.bytes.toString()), svgFig.name);
+  check('profiles are exported, in the colours of their pathways', /TS1-ox/.test(svgFig.bytes.toString()) && /stroke-dasharray/.test(svgFig.bytes.toString()) && svgFig.bytes.toString().includes(await ev(() => BD.profiles.PATH_COLORS[0])), svgFig.name);
   const cdx = await download(() => menu('dd-file', 'act-save-cdxml'));
-  check('…and saved to ChemDraw XML with their tag', /BlueMolDraft energy profile/.test(cdx.bytes.toString()) && /<curve /.test(cdx.bytes.toString()));
+  check('…and saved to ChemDraw XML with their tag and colours', /BlueMolDraft energy profile/.test(cdx.bytes.toString()) && /<curve /.test(cdx.bytes.toString()) && / color="4"/.test(cdx.bytes.toString()));
 
   log('the pen');
   await tool('.tool-btn[data-tool="pen"]');

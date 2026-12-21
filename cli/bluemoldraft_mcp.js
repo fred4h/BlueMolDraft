@@ -7,7 +7,7 @@
 
 const fs = require('fs');
 const readline = require('readline');
-const { resolveInputToDoc } = require('./bluemoldraft_cli.js');
+const { resolveInputToDoc, profileDoc, exportDoc } = require('./bluemoldraft_cli.js');
 const BD = globalThis.BD;
 
 const TOOLS = [
@@ -86,6 +86,24 @@ const TOOLS = [
         out_path: { type: 'string', description: 'Optional path to save output file.' }
       },
       required: ['query']
+    }
+  },
+  {
+    name: 'draw_energy_profile',
+    description: 'Draw a free-energy (or potential-energy) profile from a table, as in the app: one row per point (Name, Energy, Type, From, Path, Note, Line, Step; tab-, semicolon- or comma-separated, a header row optional). A row joins the row above unless From names other points; the same name is the same point (branches and merges); names starting with TS are transition states (drawn as parabola tops), minima as levels; Path names a pathway (its own colour and legend entry). Energies may be absolute in hartree (energies: kcal, kj or ev) relative to a reference point. Returns the figure (SVG, PDF, EPS) or a ChemDraw XML / .bdraft file, and notes about the table.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        table: { type: 'string', description: 'The table as text (or the path of a .csv, .tsv, .txt, .xlsx or .ods file).' },
+        energies: { type: 'string', enum: ['relative', 'kcal', 'kj', 'ev'], default: 'relative', description: 'relative: as typed; kcal/kj/ev: absolute energies in hartree converted to that unit, relative to reference.' },
+        reference: { type: 'string', description: 'The name of the point at zero (energies in hartree); the first row by default.' },
+        quantity: { type: 'string', description: 'The axis title, e.g. ΔG or ΔG_{sol} (rich text: _{} subscripts, ^{} superscripts).' },
+        unit: { type: 'string', description: 'The unit on the axis, e.g. kcal mol^{−1}.' },
+        format: { type: 'string', enum: ['svg', 'pdf', 'eps', 'cdxml', 'bdraft'], default: 'svg' },
+        style: { type: 'string', enum: ['acs-1996', 'compact', 'slides', 'bluemoldraft-light', 'bluemoldraft-dark'], default: 'acs-1996' },
+        out_path: { type: 'string', description: 'Optional path to save the output file.' }
+      },
+      required: ['table']
     }
   },
   {
@@ -182,6 +200,17 @@ async function handleToolCall(name, args) {
       content: payload instanceof Uint8Array ? Buffer.from(payload).toString('base64') : payload,
       encoding: payload instanceof Uint8Array ? 'base64' : 'utf8'
     };
+  }
+  if (name === 'draw_energy_profile') {
+    const { doc, warnings } = profileDoc(args.table, { hartree: args.energies && args.energies !== 'relative' ? args.energies : null, reference: args.reference,
+      quantity: args.quantity, unit: args.unit, style: args.style });
+    const fmt = (args.format || 'svg').toLowerCase(), payload = exportDoc(doc, fmt);
+    const prof = doc.profiles[0], about = { points: prof.points.length, pathways: BD.profiles.pathsOf(prof).filter(Boolean), table: BD.profiles.tableOf(prof), warnings };
+    if (args.out_path) {
+      fs.writeFileSync(args.out_path, payload instanceof Uint8Array ? Buffer.from(payload) : payload);
+      return Object.assign({ ok: true, format: fmt, out_path: args.out_path, bytes: payload.length }, about);
+    }
+    return Object.assign({ format: fmt, content: payload instanceof Uint8Array ? Buffer.from(payload).toString('base64') : payload, encoding: payload instanceof Uint8Array ? 'base64' : 'utf8' }, about);
   }
   if (name === 'run_plugin') {
     const doc = await resolveInputToDoc(args.query || 'c1ccccc1');

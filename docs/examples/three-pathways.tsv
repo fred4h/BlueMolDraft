@@ -1,0 +1,10 @@
+Name	Energy	From	Path	Note
+R	0.0
+TS1	14.2
+INT	-3.5			σ complex
+TS-o	17.9	INT	ortho
+P-o	-15.2
+TS-m	22.4	INT	meta
+P-m	-11.8
+TS-p	16.1	INT	para
+P-p	-17.0

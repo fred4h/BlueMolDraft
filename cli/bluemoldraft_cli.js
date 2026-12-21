@@ -7,7 +7,7 @@ const fs = require('fs');
 const path = require('path');
 
 const SRC = path.join(__dirname, '..', 'src');
-for (const f of ['util', 'elements', 'styles', 'imagex', 'draw', 'engine', 'templates', 'profiles', 'shapes', 'render', 'cdxml', 'reactions', 'spectroscopy', 'plugins']) {
+for (const f of ['util', 'elements', 'styles', 'imagex', 'zip', 'sheets', 'draw', 'engine', 'templates', 'profiles', 'shapes', 'render', 'cdxml', 'reactions', 'spectroscopy', 'plugins']) {
   require(path.join(SRC, f + '.js'));
 }
 globalThis.BD.version = globalThis.BD.version || require(path.join(__dirname, '..', 'package.json')).version;
@@ -69,6 +69,44 @@ async function resolveInputToDoc(input, opts) {
   return { title: mol.title || raw, styleId, molecules: [mol], arrows: [], curvedArrows: [], annotations: [] };
 }
 
+/** An energy profile from a table (docs/energy-profiles.md): the text of the table, or a file (.csv, .tsv, .txt, .xlsx,
+ *  .ods). opts: hartree ('kcal' | 'kj' | 'ev': absolute energies in hartree, made relative to opts.reference or the
+ *  first row), quantity, unit, xLabel, decimals, style. Returns {doc, warnings}; mistakes in the table are thrown. */
+function profileDoc(input, opts) {
+  opts = opts || {};
+  let text = String(input || '');
+  if (text && !/[\n\t]/.test(text) && fs.existsSync(text) && fs.statSync(text).isFile()) {
+    const bytes = new Uint8Array(fs.readFileSync(text));
+    const kind = BD.sheets.kind(text, bytes);
+    if (kind === 'text') text = Buffer.from(bytes).toString('utf8').replace(/^\ufeff/, '');
+    else {
+      const wb = BD.sheets.read(bytes, text);
+      if (!wb.sheets.length) throw new Error('The spreadsheet has no cells with values');
+      text = BD.sheets.toText(wb.sheets[0].rows);
+    }
+  }
+  const input2 = opts.hartree ? { energies: 'absolute', unit: String(opts.hartree).toLowerCase(), reference: opts.reference || undefined } : {};
+  if (opts.hartree && !BD.profiles.HARTREE[input2.unit]) throw new Error('--hartree takes kcal, kj or ev');
+  const settings = {};
+  if (opts.hartree) settings.unit = BD.profiles.UNIT_LABEL[input2.unit];
+  for (const k of ['quantity', 'unit', 'xLabel']) if (typeof opts[k] === 'string') settings[k] = opts[k];
+  if (opts.decimals !== undefined && opts.decimals !== true) settings.decimals = Math.max(0, Math.min(4, parseInt(opts.decimals, 10) || 0));
+  const r = BD.profiles.fromTable(text, 0, 0, { input: input2, settings });
+  if (!r.profile) throw new Error('The table has mistakes:\n  ' + r.errors.join('\n  '));
+  const doc = { title: 'Energy profile', styleId: opts.style || 'acs-1996', molecules: [], arrows: [], curvedArrows: [], annotations: [], profiles: [r.profile], shapes: [] };
+  return { doc, warnings: r.warnings };
+}
+/** A document in a format: svg, pdf, eps (figures), cdxml, bdraft. */
+function exportDoc(doc, fmt, opts) {
+  opts = opts || {};
+  if (fmt === 'svg') return BD.render.exportSVG(doc, { transparent: !!opts.transparent });
+  if (fmt === 'pdf') return BD.render.exportPDF(doc, { transparent: !!opts.transparent });
+  if (fmt === 'eps') return BD.render.exportEPS(doc);
+  if (fmt === 'cdxml') return BD.cdxml.toCDXML(doc);
+  if (fmt === 'bdraft' || fmt === 'json') return BD.cdxml.toBDraftJSON(doc);
+  throw new Error(`Unsupported target format: ${fmt}`);
+}
+
 function parseFlags(argv) {
   const pos = [];
   const flags = {};
@@ -110,7 +148,9 @@ async function runCli(argv) {
       '  bluemoldraft reaction "<R1.R2>><P1>" [--mmol 1.0]\n' +
       '  bluemoldraft markush "<scaffold_with_R1>" --r R1=Me,OMe,F\n' +
       '  bluemoldraft tautomers <smiles|name|file>\n' +
-      '  bluemoldraft plugins [--run <id> <smiles|name|file>]\n'
+      '  bluemoldraft plugins [--run <id> <smiles|name|file>]\n' +
+      '  bluemoldraft profile <table.csv|.tsv|.txt|.xlsx|.ods> --to <svg|pdf|eps|cdxml|bdraft> [--hartree kcal|kj|ev] [--reference NAME]\n' +
+      '                       [--quantity ΔG] [--unit "kcal mol^{−1}"] [--style acs-1996] [--out FILE]   (an energy profile, docs/energy-profiles.md)\n'
     );
   }
 
@@ -206,6 +246,21 @@ async function runCli(argv) {
     return JSON.stringify(tauts.map(t => ({ rule: t.tautomerRule, smiles: t.smiles })), null, 2);
   }
 
+  if (cmd === 'profile') {
+    if (!target) throw new Error('profile needs a table: a file (.csv, .tsv, .txt, .xlsx, .ods) or its text');
+    const { doc, warnings } = profileDoc(target, flags);
+    const fmt = String(flags.to || 'svg').toLowerCase();
+    const out = exportDoc(doc, fmt, flags);
+    for (const w of warnings) process.stderr.write('note: ' + w + '\n');
+    if (flags.out) {
+      fs.writeFileSync(flags.out, out instanceof Uint8Array ? Buffer.from(out) : out);
+      const prof = doc.profiles[0];
+      return JSON.stringify({ ok: true, format: fmt, out: flags.out, bytes: out.length, points: prof.points.length, pathways: BD.profiles.pathsOf(prof).length, warnings });
+    }
+    if (out instanceof Uint8Array) return Buffer.from(out).toString('base64');
+    return out;
+  }
+
   if (cmd === 'plugins') {
     if (flags.run) {
       const doc = await resolveInputToDoc(pos[1] || 'c1ccccc1', flags);
@@ -224,4 +279,4 @@ if (require.main === module) {
     .catch(err => { process.stderr.write('bluemoldraft error: ' + err.message + '\n'); process.exit(1); });
 }
 
-module.exports = { resolveInputToDoc, runCli };
+module.exports = { resolveInputToDoc, runCli, profileDoc, exportDoc };

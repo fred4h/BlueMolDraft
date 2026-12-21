@@ -30,11 +30,12 @@ async function testMcpStdio() {
   send({ jsonrpc: '2.0', id: 3, method: 'tools/call', params: { name: 'inspect_molecule', arguments: { query: 'aspirin' } } });
   send({ jsonrpc: '2.0', id: 4, method: 'tools/call', params: { name: 'export_drawing', arguments: { query: 'caffeine', format: 'svg', style: 'acs-1996' } } });
   send({ jsonrpc: '2.0', id: 5, method: 'tools/call', params: { name: 'run_plugin', arguments: { plugin_id: 'lipinski-veber-auditor', query: 'ibuprofen' } } });
+  send({ jsonrpc: '2.0', id: 6, method: 'tools/call', params: { name: 'draw_energy_profile', arguments: { table: 'Name\tEnergy\tFrom\tPath\nR\t0\nTS1\t18\nP\t-5\nTS2\t24\tR\tB\nP\t\tTS2\tB', quantity: 'ΔG_{sol}' } } });
 
   await new Promise((resolve, reject) => {
     const t = setTimeout(() => reject(new Error('MCP timeout')), 12000);
     const iv = setInterval(() => {
-      if (replies.length >= 5) { clearTimeout(t); clearInterval(iv); resolve(); }
+      if (replies.length >= 6) { clearTimeout(t); clearInterval(iv); resolve(); }
     }, 50);
   });
   proc.kill();
@@ -49,6 +50,8 @@ async function testMcpStdio() {
   assert(svgOut.content.includes('<svg') && svgOut.content.includes('</svg>'));
   const plugOut = JSON.parse(byId.get(5).result.content[0].text);
   assert.strictEqual(plugOut.result.lipinskiViolations, 0);
+  const pro = JSON.parse(byId.get(6).result.content[0].text);
+  assert(pro.content.includes('<svg') && pro.points === 4 && pro.pathways.join() === 'B' && /TS2\t24\.0\tTS\tR\tB/.test(pro.table) && /ΔG/.test(pro.content));
 }
 
 async function main() {
@@ -70,6 +73,19 @@ async function main() {
 
   const plugs = JSON.parse(runCliCmd(['plugins']));
   assert(plugs.length >= 3);
+
+  // energy profiles from a table: a spreadsheet with two pathways, energies in hartree, mistakes reported
+  const os = require('os'), fs = require('fs');
+  const outSvg = path.join(os.tmpdir(), 'bmd-profile-test.svg');
+  const prof = JSON.parse(runCliCmd(['profile', path.join(__dirname, 'fixtures', 'profile-table.xlsx'), '--to', 'svg', '--out', outSvg]));
+  assert.strictEqual(prof.points, 8);
+  assert.strictEqual(prof.pathways, 2);
+  assert(/TS2b/.test(fs.readFileSync(outSvg, 'utf8')));
+  const hartree = runCliCmd(['profile', 'R\t-1000.000\nTS1\t-999.970\nP\t-1000.012'.replace(/\\t/g, '\t').replace(/\\n/g, '\n'), '--hartree', 'kcal', '--to', 'cdxml']);
+  assert(/>18\.8</.test(hartree) && />−7\.5</.test(hartree) && /BlueMolDraft energy profile/.test(hartree));
+  let failed = false;
+  try { execFileSync('node', [CLI, 'profile', 'R\tx', '--to', 'svg'], { encoding: 'utf8', timeout: 15000, stdio: 'pipe' }); } catch (e) { failed = /not a number/.test(String(e.stderr)); }
+  assert(failed, 'a table with a mistake is an error');
 
   await testMcpStdio();
   console.log('test_cli_mcp.js passed');

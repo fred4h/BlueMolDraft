@@ -17,10 +17,12 @@ the `.bdraft` file format (its `app` field is written `BlueMolDraft`; files sayi
 | `elements.js` | `el` | Periodic table, masses and isotopes, colours, `toZ` (whole symbols only), `implicitH` (valence model with charges) |
 | `styles.js` | `styles` | Drawing styles in points (ChemDraw's document settings) and in world units |
 | `imagex.js` | `imagex` | PNG, TIFF, JPEG, WebP and picture-PDF encoders (BlueMolecule's) |
+| `zip.js` | `zip` | DEFLATE, gzip and ZIP archives (BluePlot's), for spreadsheet files |
+| `sheets.js` | `sheets` | Excel (`.xlsx`) and OpenDocument (`.ods`) workbooks as rows of text, for the tables of energy profiles |
 | `draw.js` | `draw` | Painters for canvas, SVG, PDF and EPS with the standard fonts' metrics, rich text (BluePlot's) |
 | `engine.js` | `engine` | The chemistry: OpenChemLib conversions, properties, stereo, checks, tautomers, 2D, 3D (MMFF94), substructures, names ↔ structures, InChI through RDKit |
 | `templates.js` | `templates` | Ring and molecule templates, stencils, TLC plates, quiz grids |
-| `profiles.js` | `profiles` | Energy profiles: values to heights, the parabolas and lines between points, texts kept off the lines, axes, hits, tables of values |
+| `profiles.js` | `profiles` | Energy profiles: tables to points, lines and pathways (`graphFromTable`, `fromTable`, `applyTable`, `tableOf`), values to heights, the parabolas and lines between points, texts placed together (`layoutAll`), colours and the legend, axes, hits, resizing |
 | `shapes.js` | `shapes` | Pen curves (cubic Bézier, corner and smooth points, arrowheads) and ChemDraw's CurvePoints and CurveType |
 | `render.js` | `render` | The drawing of a document through a painter: labels, bonds, arrows, profiles, curves, annotations; exports and the screen |
 | `cdxml.js` | `cdxml` | ChemDraw XML (an XML reader of its own), RXN, `.bdraft`, HELM |
@@ -31,7 +33,8 @@ the `.bdraft` file format (its `app` field is written `BlueMolDraft`; files sayi
 | `plugins.js` | `plugins` | BlueMolDraft's own analysis plugins; each gets only the functions its permissions name (not a sandbox: there is no loading of outside plugins) |
 | `native-bridge.js` | `native` | The desktop app's commands (open, save, write, read, clipboard, log, links, updates) or the browser (BluePlot's) |
 | `ui.js` | `ui` | Dialogs in the page (`dialog`, `prompt`, `confirm`) |
-| `figure-ui.js` | `figureUI` | The dialogs of profiles (a point, a line, the settings and values, a new profile from a table) and of pen curves |
+| `figure-ui.js` | `figureUI` | The dialogs of a profile's point and line, and of pen curves |
+| `profile-editor.js` | `profileEditor` | The table editor of energy profiles: the grid, pasting and opening tables, the settings, the preview |
 | `canvas2d.js` | `canvas2d` | The editor: tools, mouse and keys on the drawing's `<svg>` |
 | `app.js` | `app` | Documents, files, panels, menus, shortcuts, About and the updater, recovery |
 
@@ -76,14 +79,47 @@ second line inside it, shortened; otherwise centred when an end is terminal, els
 A profile point sits at `(profile.x + x, profile.y − e·scale)`: the diagram is drawn to scale, and dragging a point
 changes its energy. A link from a level leaves from the level's end; a link to a transition state is one side of a
 parabola with its vertex on the transition state (a quadratic Bézier whose control point is level with the top and
-halfway across), so the two sides meet smoothly at the top. Values and names are laid out by `labelsOf`, which moves
-a text away from the lines of its point (down or up first, then sideways). `axesBox` is the box of the points and their
-texts, or the box the user dragged out, never smaller than the points need. Everything is in world units, so profiles
-print at the style's sizes; `scale` is shown to the user in points per energy unit.
+halfway across), so the two sides meet smoothly at the top. Everything is in world units, so profiles print at the
+style's sizes; `scale`, `step` and `levelWidth` are shown to the user in points.
+
+**Tables** ([the user's guide](energy-profiles.md)). `readTable` splits the text (tabs, semicolons, CSV, the short form
+`name energy TS`, or columns aligned with spaces under a header) and maps the columns by the header row
+(`headerKey`, English and Portuguese titles) or by position. `graphFromTable` turns the rows into points and links:
+a row joins the row above unless From names points (`start`: none; `#n`: the point of row *n*); the same name is the
+same point; a point without a Path takes the pathway of its first predecessor, a link the row's Path or its source's
+pathway; energies in hartree are made relative with the factors in `HARTREE`. It returns the mistakes (`errors`, with
+their line numbers) and the notes (`warnings`), and the columns from `columnsOf`: the longest route from a start, so
+parallel steps line up, unless Step fixes a column. `fromTable` makes a profile; `applyTable` takes a table into an
+existing profile and keeps what was done by hand (points matched by name keep `x`, `labels`, `color` and the styles of
+their links; new points go between the columns where the kept points are now); `tableOf` writes the table of a
+profile so that reading it again gives the same points, links and pathways (a point gets a second row only when its
+lines need different Path or Line cells). Both return `lineIds` (the point of each line of the table), which the
+editor uses to ring the point of the current row.
+
+**Texts.** `labelsOf(prof, q, S)` returns a point's texts from `layoutAll`, which places the texts of the whole
+profile at once and keeps the result until the profile changes (a signature of what affects the layout): texts moved
+by hand (`q.labels.value`, `q.labels.name`: offsets from the text's own place) first, then the first pathway, then the
+others, from left to right; each automatic text keeps off every line and level of the profile and off the texts
+placed before it (down or up first, then sideways). The note follows its name.
+
+**Pathways and resizing.** `pathsOf` lists the pathways in order of appearance; `pathColor` gives the colour chosen in
+`profile.paths`, else the ink for the first pathway and `PATH_COLORS` for the others; `legendEntries` the named
+pathways when there are two or more. `saveShape` and `resize` scale the points about the leftmost and the lowest
+point (so the bottom-left corner of the axes stays), `resizeTo` finds the factors that bring the top-right corner of
+the axes under the pointer (a few secant steps, because texts and margins do not scale). `axesBox` is the box of the
+points and their texts (and the legend), or the box the user dragged out, never smaller than the points need.
+
+**The editor** (`profile-editor.js`) keeps the grid as rows of cell texts, writes them as a table with a header line
+(`serialize`; an empty row stays an empty line, so the messages' line numbers become row numbers), and builds the
+preview with `fromTable` (a new profile) or `applyTable` on a copy (an existing one), drawn by `exportSVG` into an
+`<img>`. `BD.ui.dialog` keeps it open while the table has mistakes (a button's value function returns
+`BD.ui.KEEP_OPEN`). Files are read by `BD.sheets` (spreadsheets) or as text.
 
 In ChemDraw XML a profile is written as a `<group>` holding ChemDraw lines (`<graphic GraphicType="Line">`, dashed with
-`LineType="Dashed"`), `<curve>`s, `<arrow>`s for the axes and `<t>` texts, plus an `<objecttag Name="BlueMolDraft energy
-profile">` with the profile itself (lengths in points), which the reader uses instead of the picture. Pen curves are
+`LineType="Dashed"`), `<curve>`s, `<arrow>`s for the axes and `<t>` texts (the legend too), each with the `color` of its
+pathway from the colour table (entries 2 and 3 are white and black; the colours used are added from 4), plus an
+`<objecttag Name="BlueMolDraft energy profile">` with the profile itself (lengths in points, the offsets of moved texts
+included), which the reader uses instead of the picture. Pen curves are
 `<curve>`s: `CurvePoints` holds three points per point (the incoming handle, the point, the outgoing handle; the ends'
 outer handles on the ends), and `CurveType` the bits closed 1, dashed 2, bold 4, arrow at the end 8 and at the start
 16. ChemDraw's own curves and plain lines are read as pen curves.
@@ -113,7 +149,7 @@ text; abbreviations are written as plain labels (`NodeType="Unspecified"`) and c
 ## Tests
 
 ```bash
-for t in tests/test_*.js; do node "$t"; done   # engine (names, properties, stereo, 3D), render, cdxml, profiles and curves, reactions, spectroscopy, imagex, CLI and MCP
+for t in tests/test_*.js; do node "$t"; done   # engine (names, properties, stereo, 3D), render, cdxml, profiles (tables, pathways, editing) and curves, spreadsheets, reactions, spectroscopy, imagex, CLI and MCP
 node tests/browser_test.js                     # the interface in Chromium (Playwright); OUT=dir for screenshots
 PAGE=file://$PWD/dist/BlueMolDraft.html node tests/browser_test.js   # the single-file build, opened from a file
 SERVE=desktop/www node tests/browser_test.js   # the desktop app's page, served as the app serves it
@@ -123,7 +159,9 @@ node tests/browser_tauri_bridge_test.js        # the desktop side of the page wi
 
 `tests/harness.js` loads the modules and counts checks; its `recorder()` painter records drawing calls, so the drawing
 is tested without pictures. Set `CHROME=/path/to/chrome` to run the browser tests with a browser of your own.
-`tools/docs_screenshots.js` makes the pictures in `docs/images`.
+`tools/docs_screenshots.js` makes the pictures in `docs/images` (the energy-profile pictures from the tables in
+`docs/examples`). `tests/fixtures/profile-table.xlsx` was written by openpyxl and `profile-table.ods` by LibreOffice, so
+the spreadsheet readers are tested on files from real programs.
 
 ## The desktop app
 

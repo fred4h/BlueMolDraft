@@ -233,12 +233,26 @@
   }
 
   /** Rich text (CH_{2}Cl_{2}, mol^{−1}) to ChemDraw <s> runs. */
-  function richToRuns(src, size, bold) {
+  function richToRuns(src, size, bold, color) {
     const runs = BD.draw ? BD.draw.rich(src) : [{ t: String(src), s: 1, dy: 0 }];
     return runs.map(r => {
       const face = r.s < 1 ? (r.dy > 0 ? 32 : 64) : 0;
-      return `<s font="3" size="${size}" face="${face | (r.b || bold ? 1 : 0) | (r.i ? 2 : 0)}">${escXml(r.t)}</s>`;
+      return `<s font="3" size="${size}" face="${face | (r.b || bold ? 1 : 0) | (r.i ? 2 : 0)}"${color ? ` color="${color}"` : ''}>${escXml(r.t)}</s>`;
     }).join('');
+  }
+  /** ChemDraw's colour table: entries 2 (white) and 3 (black) first, then the colours used, numbered from 4. */
+  function colorTable() {
+    const used = [];
+    const id = hex => {
+      const m = /^#?([0-9a-f]{6})$/i.exec(String(hex || '').trim());
+      if (!m || /^0{6}$/.test(m[1])) return null;
+      const h = m[1].toLowerCase();
+      if (!used.includes(h)) used.push(h);
+      return 4 + used.indexOf(h);
+    };
+    const xml = () => '<colortable><color r="1" g="1" b="1"/><color r="0" g="0" b="0"/>' +
+      used.map(h => `<color r="${(parseInt(h.slice(0, 2), 16) / 255).toFixed(4)}" g="${(parseInt(h.slice(2, 4), 16) / 255).toFixed(4)}" b="${(parseInt(h.slice(4, 6), 16) / 255).toFixed(4)}"/>`).join('') + '</colortable>';
+    return { id, xml };
   }
 
   // ---------------------------------------------------------------- energy profiles and curves in ChemDraw XML
@@ -248,50 +262,66 @@
   function profileInPoints(prof, k) {
     const out = JSON.parse(JSON.stringify(BD.profiles.normalize(prof)));
     out.units = 'pt';
-    out.x *= k; out.y *= k; out.scale *= k; out.levelWidth = BD.profiles.levelWidth(prof) * k;
+    out.x *= k; out.y *= k; out.scale *= k; out.levelWidth = BD.profiles.levelWidth(prof) * k; out.step = BD.profiles.stepOf(prof) * k;
     if (out.axisBox) for (const key of ['x0', 'y0', 'x1', 'y1']) out.axisBox[key] *= k;
-    for (const q of out.points) q.x *= k;
+    for (const q of out.points) { q.x *= k; for (const r in q.labels || {}) q.labels[r] = q.labels[r].map(v => v * k); }
     return out;
   }
   /** The tag's profile back in world units (k: world units per point). */
   function profileFromPoints(obj, k) {
     const out = JSON.parse(JSON.stringify(obj));
     if (out.units === 'pt') {
-      out.x *= k; out.y *= k; out.scale *= k; if (out.levelWidth) out.levelWidth *= k;
+      out.x *= k; out.y *= k; out.scale *= k; if (out.levelWidth) out.levelWidth *= k; if (out.step) out.step *= k;
       if (out.axisBox) for (const key of ['x0', 'y0', 'x1', 'y1']) out.axisBox[key] *= k;
-      for (const q of out.points || []) q.x *= k;
+      for (const q of out.points || []) {
+        q.x *= k;
+        for (const r in q.labels || {}) if (Array.isArray(q.labels[r])) q.labels[r] = q.labels[r].map(v => v * k);
+      }
     }
     delete out.units;
     return BD.profiles.normalize(out);
   }
   /** ChemDraw elements of one profile: a group with BlueMolDraft's tag (ChemDraw keeps it, BlueMolDraft reads it back), the
-   *  axes as arrows, levels and straight links as lines, curved links as <curve>, values and names as text. */
-  function profileXml(prof, f, k, newId) {
-    const S = BD.styles.get('acs-1996'), PR = BD.profiles, out = [];
+   *  axes as arrows, levels and straight links as lines, curved links as <curve>, values, names and the legend as text,
+   *  each in the colour of its pathway (colorId: a colour → its number in the colour table). */
+  function profileXml(prof, f, k, newId, colorId) {
+    const S = BD.styles.get('acs-1996'), PR = BD.profiles, out = [], fs = S.captionFontSize;
+    const cid = hex => (colorId ? colorId(hex) : null);
+    const col = hex => { const c = cid(hex); return c ? ` color="${c}"` : ''; };
     out.push(`<group id="${newId()}">`);
     out.push(`<objecttag id="${newId()}" TagType="Unknown" Name="${PROFILE_TAG}" Value="${escXml(JSON.stringify(profileInPoints(prof, k)))}"/>`);
-    const line = (x1, y1, x2, y2, type) => out.push(`<graphic id="${newId()}" BoundingBox="${f(x1)} ${f(y1)} ${f(x2)} ${f(y2)}" GraphicType="Line"${type ? ` LineType="${type}"` : ''}/>`);
-    const text = (x, y, src, bold) => out.push(`<t id="${newId()}" p="${f(x)} ${f(y)}" Justification="Center">${richToRuns(src, 10, bold)}</t>`);
+    const line = (x1, y1, x2, y2, type, color) => out.push(`<graphic id="${newId()}" BoundingBox="${f(x1)} ${f(y1)} ${f(x2)} ${f(y2)}" GraphicType="Line"${type ? ` LineType="${type}"` : ''}${col(color)}/>`);
+    const text = (x, y, src, bold, color, just) => out.push(`<t id="${newId()}" p="${f(x)} ${f(y)}"${just === 'left' ? '' : ' Justification="Center"'}${col(color)}>${richToRuns(src, 10, bold, cid(color))}</t>`);
+    const ink = prof.color || null;
     if (prof.axes !== false) {
       const B = PR.axesBox(prof, S);
       for (const [x1, y1, x2, y2] of [[B.x0, B.y1, B.x0, B.y0], [B.x0, B.y1, B.x1, B.y1]])
-        out.push(`<arrow id="${newId()}" FillType="None" ArrowheadHead="Full" ArrowheadType="Solid" HeadSize="1000" ArrowheadCenterSize="875" ArrowheadWidth="250" Head3D="${f(x2)} ${f(y2)} 0" Tail3D="${f(x1)} ${f(y1)} 0"/>`);
+        out.push(`<arrow id="${newId()}" FillType="None" ArrowheadHead="Full" ArrowheadType="Solid" HeadSize="1000" ArrowheadCenterSize="875" ArrowheadWidth="250" Head3D="${f(x2)} ${f(y2)} 0" Tail3D="${f(x1)} ${f(y1)} 0"${col(ink)}/>`);
       const title = PR.axisTitle(prof);
-      if (title) out.push(`<t id="${newId()}" p="${f(B.x0 + S.captionFontSize * 0.5)} ${f(B.y0 + S.captionFontSize * 0.85)}">${richToRuns(title, 10)}</t>`);
-      if (prof.xLabel) text((B.x0 + B.x1) / 2, B.y1 + S.captionFontSize * 1.35, prof.xLabel, false);
+      if (title) text(B.x0 + fs * 0.5, B.y0 + fs * 0.85, title, false, ink, 'left');
+      if (prof.xLabel) text((B.x0 + B.x1) / 2, B.y1 + fs * 1.35, prof.xLabel, false, ink);
+      const lg = PR.legendEntries(prof);
+      if (lg.length) {
+        const x0 = B.x1 - PR.legendSize(prof, S).w - fs * 0.6;
+        lg.forEach((e, i) => {
+          const y = B.y0 + fs * 0.9 + i * fs * 1.25, c = e.color || ink;
+          line(x0, y - fs * 0.3, x0 + fs * 1.4, y - fs * 0.3, null, c);
+          text(x0 + fs * 1.8, y, e.name, false, c, 'left');
+        });
+      }
     }
     for (const link of prof.links) {
       const lp = PR.linkPath(prof, link);
       if (!lp) continue;
-      const [m, c] = lp.cmds;
-      if (c[0] === 'L') line(m[1], m[2], c[1], c[2], lp.style === 'dashed' ? 'Dashed' : null);
-      else out.push(`<curve id="${newId()}" CurvePoints="${[m[1], m[2], m[1], m[2], c[1], c[2], c[3], c[4], c[5], c[6], c[5], c[6]].map(f).join(' ')}"/>`);
+      const [m, c] = lp.cmds, color = PR.colorOfLink(prof, link) || ink;
+      if (c[0] === 'L') line(m[1], m[2], c[1], c[2], lp.style === 'dashed' ? 'Dashed' : null, color);
+      else out.push(`<curve id="${newId()}" CurvePoints="${[m[1], m[2], m[1], m[2], c[1], c[2], c[3], c[4], c[5], c[6], c[5], c[6]].map(f).join(' ')}"${col(color)}/>`);
     }
-    const w = PR.levelWidth(prof);
+    const w = PR.levelWidth(prof), L = PR.layoutAll(prof, S);
     for (const q of prof.points) {
-      const at = PR.pos(prof, q);
-      if (q.kind === 'min') line(at.x - w / 2, at.y, at.x + w / 2, at.y, null);
-      for (const l of PR.labelsOf(prof, q, S)) l.lines.forEach((ln, i) => text(l.x, l.ys[i], ln, l.bold));
+      const at = PR.pos(prof, q), color = PR.colorOfPoint(prof, q) || ink;
+      if (q.kind === 'min') line(at.x - w / 2, at.y, at.x + w / 2, at.y, null, color);
+      for (const l of L.get(q.id) || []) l.lines.forEach((ln, i) => text(l.x, l.ys[i], ln, l.bold, color));
     }
     out.push('</group>');
     return out.join('\n');
@@ -317,7 +347,7 @@
       '<?xml version="1.0" encoding="UTF-8" ?>',
       '<!DOCTYPE CDXML SYSTEM "http://www.cambridgesoft.com/xml/cdxml.dtd" >',
       `<CDXML CreationProgram="BlueMolDraft ${escXml(VERSION())}" BondLength="14.40" LineWidth="0.60" BoldWidth="2" BondSpacing="18" HashSpacing="2.50" MarginWidth="1.60" ChainAngle="120" LabelFont="3" LabelSize="10" CaptionFont="3" CaptionSize="10">`,
-      '<colortable><color r="1" g="1" b="1"/><color r="0" g="0" b="0"/></colortable>',
+      '<colortable/>',   // filled in at the end with the colours used
       '<fonttable><font id="3" charset="iso-8859-1" name="Arial"/></fonttable>',
       '<page id="1">'
     ];
@@ -379,10 +409,11 @@
       if (ann.kind !== 'text' || !ann.text) continue;
       String(ann.text).split('\n').forEach((ln, i) => lines.push(`<t id="${nextId++}" p="${f(ann.x)} ${f(ann.y + i * 32)}">${richToRuns(ln, cs)}</t>`));
     }
-    const newId = () => nextId++;
-    if (BD.profiles) for (const prof of (doc.profiles || [])) lines.push(profileXml(prof, v => f(v), k, newId));
+    const newId = () => nextId++, colors = colorTable();
+    if (BD.profiles) for (const prof of (doc.profiles || [])) lines.push(profileXml(prof, v => f(v), k, newId, colors.id));
     if (BD.shapes) for (const sh of (doc.shapes || [])) { const x = shapeXml(sh, v => f(v), newId); if (x) lines.push(x); }
     lines.push('</page>', '</CDXML>');
+    lines[3] = colors.xml();
     return lines.join('\n') + '\n';
   }
 

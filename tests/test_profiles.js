@@ -6,7 +6,7 @@ const PR = BD.profiles, SH = BD.shapes;
 const S = BD.styles.get('acs-1996');
 
 // ---------------------------------------------------------------- tables of values
-let t = PR.parseTable('Da3-cf3\t0.0\nDa3-cf1\t2.9\nTS1-Da3-nitro\t16.5\nMS-Da3-nitro\t3.8\n# a comment\n\nTS2\t22.8\nP\t−3.3');
+let t = PR.parseTable('R\t0.0\nRC\t-1.2\nTS1-ox\t17.4\nINT1-ox\t5.1\n# a comment\n\nTS2\t21.6\nP\t−3.3');
 check('a table with tabs', t.rows.length === 6 && !t.errors.length, t);
 check('names starting with TS are transition states', t.rows.map(r => r.kind).join() === 'min,min,ts,min,ts,min');
 check('a true minus sign is read', t.rows[5].e === -3.3);
@@ -119,6 +119,145 @@ const heads = [];
 SH.draw(recorder(), Object.assign({}, curve, { arrow: 'both' }), S, { arrowHead: (...a) => { heads.push(a); return 5; } });
 check('arrowheads point along the curve at both ends', heads.length === 2 && heads[0][2] > 0.5 && heads[1][2] < 0);
 
+// ---------------------------------------------------------------- tables with branches (docs/energy-profiles.md)
+const names = g => g.points.map(q => q.name).join(' ');
+const linkNames = g => g.links.map(l => l.a.name + '>' + l.b.name).join(' ');
+let g = PR.graphFromTable('Name\tEnergy\nR\t0\nTS1\t18\nP\t-5');
+check('table: a header, each row joined to the row above', names(g) === 'R TS1 P' && linkNames(g) === 'R>TS1 TS1>P' && !g.errors.length && !g.warnings.length, [linkNames(g), g.errors]);
+g = PR.graphFromTable('Name\tEnergy\tFrom\nR\t0\nTS1\t18\nP\t-5\nTS2\t25\tR\nQ\t-2');
+check('table: From starts a branch; the rows under it follow the branch', linkNames(g) === 'R>TS1 TS1>P R>TS2 TS2>Q', linkNames(g));
+g = PR.graphFromTable('Name\tEnergy\tFrom\nR\t0\nTS1\t18\nP\t-5\nTS2\t25\tR\nP\t\tTS2');
+check('table: the same name is the same point (a merge, no energy needed)', g.points.length === 4 && linkNames(g) === 'R>TS1 TS1>P R>TS2 TS2>P', linkNames(g));
+g = PR.graphFromTable('Name\tEnergy\tFrom\nA\t0\nB\t5\tstart\nTS\t20\tA, B\nC\t1');
+check('table: start, and From with two names (a merge into one point)', linkNames(g) === 'A>TS B>TS TS>C' && g.cols.get(g.points[2]) === 1, linkNames(g));
+g = PR.graphFromTable('R 0\n12.5\nP -3 TS\nreactant complex 2,5');
+check('table: a row without a name, and the short form "name energy TS"', g.points.length === 4 && g.points[1].name === '' && g.points[1].e === 12.5 && g.points[2].kind === 'ts' && g.points[3].name === 'reactant complex' && g.points[3].e === 2.5, names(g));
+g = PR.graphFromTable('Name\tEnergy\tFrom\n\t0\n\t15\n\t2\nTSx\t22\t#2');
+check('table: #n names the point of row n', linkNames(g).endsWith('>TSx') && g.links[g.links.length - 1].a === g.points[1], linkNames(g));
+g = PR.graphFromTable('# a comment\nnome;energia;tipo;origem;caminho\nR;0,0;;;\nTS1;12,5;;;\nP;−3,4;;;\nTS2;20;TS;R;via B\nP;;;TS2;via B');
+check('table: Portuguese headers, semicolons, decimal commas, a true minus', names(g) === 'R TS1 P TS2' && g.points[1].e === 12.5 && g.points[2].e === -3.4 && g.points[3].path === 'via B', g.errors);
+g = PR.graphFromTable('Name,Energy,From,Path\nR,0,,\nTS1,18.5,,\nP,-5,,\nTS2,22,R,B\n"P",,TS2,B');
+check('table: CSV with dots and quotes', g.points.length === 4 && g.links.length === 4 && !g.errors.length, g.errors);
+g = PR.graphFromTable('Name    Energy  From    Path\nR       0.0             A\nreactant complex  -1.0\nTS1     18.2\nP       -6.3\nTS2b    24.5    R       B\nP               TS2b    B');
+check('table: aligned with spaces under its header (empty cells, names with spaces)', !g.errors.length && names(g) === 'R reactant complex TS1 P TS2b' && linkNames(g) === 'R>reactant complex reactant complex>TS1 TS1>P R>TS2b TS2b>P' && g.points[4].path === 'B', [g.errors, linkNames(g)]);
+g = PR.graphFromTable('Name\tEnergy\tFrom\nR\t0\nTS-a\t10\t"R, Q"');
+check('table: an unknown name in From is an error', g.errors.length === 1 && /“Q” is not a name in the table/.test(g.errors[0]), g.errors);
+g = PR.graphFromTable('Name\tEnergy\tFrom\nR\t0\nTS1\t10\tP\nP\t-2');
+check('table: From a name further down says so', /comes further down the table/.test(g.errors[0] || ''), g.errors);
+g = PR.graphFromTable('R\t0\nTS1\t10\nR\t3');
+check('table: one name with two energies is an error', /“R” is given two energies/.test(g.errors.join()), g.errors);
+g = PR.graphFromTable('R\t0\nTS1\tabc\nQ');
+check('table: an energy that is not a number, a new name without one', g.errors.length === 2 && /not a number/.test(g.errors[0]) && /has no energy/.test(g.errors[1]), g.errors);
+check('table: the line of each mistake', /^line 2:/.test(g.errors[0]) && /^line 3:/.test(g.errors[1]));
+g = PR.graphFromTable('TS0\t10\nA\t0\nTS1\t15\nTS2\t16\nB\t1\nC\t2\tstart');
+check('table: transition states with nothing before or after, two joined, a point alone', g.warnings.some(w => /nothing before it/.test(w)) &&
+  g.warnings.some(w => /two transition states joined/.test(w)) && !g.warnings.some(w => /“C” is not joined/.test(w)), g.warnings);
+g = PR.graphFromTable('Name\tEnergy\tFrom\nA\t0\nB\t1\tstart\nC\t2\tstart');
+check('table: a point joined to nothing is noted', g.warnings.filter(w => /not joined to any other point/.test(w)).length === 3, g.warnings);
+check('names: a capital TS at the start is a transition state (TSP-x, TS-2), Ts-amide is not', PR.nameIsTS('TSP-x') && PR.nameIsTS('TS-2') && !PR.nameIsTS('Ts-amide') && !PR.nameIsTS('ts1'));
+g = PR.graphFromTable('Name\tEnergy\tType\nTSv\t5\tmin\nX\t9\ttransition\nY\t1\tfoo');
+check('table: Type overrides the name; an unknown type is noted', g.points[0].kind === 'min' && g.points[1].kind === 'ts' && g.warnings.some(w => /“foo” is not TS or min/.test(w)), g.warnings);
+// columns: the longest route; parallel steps line up; Step fixes a column
+g = PR.graphFromTable('Name\tEnergy\tFrom\tStep\nR\t0\nTS1\t18\nI\t4\nTS2\t21\nP\t-6\nTS2b\t24\tI\nI2\t2\nTS3\t15\nP\t\tTS3\nQ\t1\tR\t3');
+const col = n => g.cols.get(g.points.find(q => q.name === n));
+check('columns: parallel steps of two pathways line up', col('TS2') === col('TS2b') && col('TS2') === 3);
+check('columns: a merge goes one column after its furthest predecessor', col('P') === 6, col('P'));
+check('columns: Step sets the column (from 1)', col('Q') === 2, col('Q'));
+// pathways
+g = PR.graphFromTable('Name\tEnergy\tFrom\tPath\nR\t0\t\tA\nTS1\t18\nP\t-6\nTS2\t22\tR\tB\nI\t3\nTS3\t12\nP\t\tTS3\nQ\t-9\tP');
+check('pathways: a point takes the pathway of the row it comes from', g.points.filter(q => q.path === 'A').map(q => q.name).join() === 'R,TS1,P,Q' && g.points.filter(q => q.path === 'B').map(q => q.name).join() === 'TS2,I,TS3', names(g));
+check('pathways: the lines of a branch belong to it, also the line that joins back', g.links.filter(l => l.path === 'B').map(l => l.a.name + '>' + l.b.name).join() === 'R>TS2,TS2>I,I>TS3,TS3>P');
+check('pathways: a point after a merge stays on its first pathway', g.points.find(q => q.name === 'Q').path === 'A');
+// energies in hartree
+g = PR.graphFromTable('R\t-1000.0\nTS\t-999.97\nP\t-1000.01', { energies: 'absolute', unit: 'kcal' });
+check('hartree: relative to the first row, in kcal/mol', near(g.points[1].e, 0.03 * 627.509474, 1e-6) && near(g.points[2].e, -0.01 * 627.509474, 1e-6), g.points.map(q => q.e));
+g = PR.graphFromTable('R\t-1000.0\nTS\t-999.97\nP\t-1000.01', { energies: 'absolute', unit: 'kj', reference: 'P' });
+check('hartree: relative to a chosen point, in kJ/mol', near(g.points[2].e, 0, 1e-9) && near(g.points[0].e, 0.01 * 2625.499639, 1e-6));
+check('hartree: an unknown reference is an error', /reference “Z”/.test(PR.graphFromTable('R\t-1\nP\t-2', { energies: 'absolute', reference: 'Z' }).errors.join()));
+// a profile from a table, and the table of a profile
+const BR = 'Name\tEnergy\tType\tFrom\tPath\nR\t0\t\t\tA\nTS1\t18.2\nINT1\t4.5\nTS2\t21\nP\t-6.3\nTS2b\t24.5\t\tINT1\tB\nINT2b\t2\nTS3b\t15.1\nP\t\t\tTS3b\tB';
+const made = PR.fromTable(BR, 10, 20);
+const bp = made.profile;
+check('fromTable: a profile with its points, lines and pathways', bp && bp.points.length === 8 && bp.links.length === 8 && PR.pathsOf(bp).join() === 'A,B' && !made.warnings.length);
+check('fromTable: points in their columns, one step apart', near(bp.points[1].x - bp.points[0].x, PR.stepOf(bp), 1e-9) && near(PR.pointById(bp, made.lineIds[7]).x, PR.pointById(bp, made.lineIds[4]).x + PR.stepOf(bp), 1e-9));
+check('fromTable: the point of each line of the table', PR.pointById(bp, made.lineIds[10]).name === 'P' && made.lineIds[10] === made.lineIds[6]);
+check('fromTable: errors give no profile', PR.fromTable('R\t0\nTS\tx', 0, 0).profile === null);
+const g1 = PR.graphFromTable(BR), g2 = PR.graphFromTable(PR.tableOf(bp));
+const shape = gg => gg.points.map(q => [q.name, q.e, q.kind, q.path].join('/')).sort().join() + '|' + gg.links.map(l => l.a.name + '>' + l.b.name + '/' + l.path).sort().join();
+check('tableOf: the table of a profile gives the same profile again', shape(g1) === shape(g2), PR.tableOf(bp));
+check('tableOf: From only where a row does not follow the row above', PR.tableOf(bp).split('\n').slice(1).filter(l => l.split('\t')[3]).length === 2, PR.tableOf(bp));
+check('tableOf: Path only where it is needed', PR.tableOf(bp).split('\n').slice(1).filter(l => l.split('\t')[4]).length === 2);
+const T2 = 'Name\tEnergy\tFrom\tPath\tLine\nR\t0\nTS1\t10\nP\t-2\nTS2\t14\tR\tB\nP\t\tTS2\tC\tdashed\n\t5\tP';
+const shape2 = gg => gg.points.map(q => [q.name, q.e, q.kind, q.path].join('/')).sort().join() + '|' + gg.links.map(l => (l.a.name || '#') + '>' + (l.b.name || '#') + '/' + l.path + '/' + l.style).sort().join();
+check('tableOf: a line with its own pathway and style into a merge gets a row of its own', shape2(PR.graphFromTable(T2)) === shape2(PR.graphFromTable(PR.tableOf(PR.fromTable(T2, 0, 0).profile))), PR.tableOf(PR.fromTable(T2, 0, 0).profile));
+// the table again, keeping what was done by hand
+const ap = JSON.parse(JSON.stringify(bp));
+const tsb = ap.points.find(q => q.name === 'TS2b'), ll = ap.links.find(l => l.b === tsb.id);
+tsb.x += 33; tsb.labels = { name: [5, -7] }; tsb.color = '#ff0000'; ll.style = 'smooth';
+let res = PR.applyTable(ap, BR.replace('TS2b\t24.5', 'TS2b\t26.0') + '\nP2\t-9\t\tP', {});
+check('applyTable: new energies, moved points stay where they were put', !res.errors.length && tsb.e === 26 && near(tsb.x, bp.points.find(q => q.name === 'TS2b').x + 33, 1e-9));
+check('applyTable: texts moved by hand, colours and line styles are kept', tsb.labels.name[0] === 5 && tsb.color === '#ff0000' && ap.links.find(l => l.b === tsb.id).style === 'smooth');
+check('applyTable: a new point goes in its column', ap.points.length === 9 && near(ap.points.find(q => q.name === 'P2').x, ap.points.find(q => q.name === 'P').x + PR.stepOf(ap), 1e-9));
+res = PR.applyTable(ap, BR.split('\n').slice(0, 6).join('\n'), {});
+check('applyTable: points no longer in the table go, with their lines', ap.points.length === 5 && ap.links.length === 4);
+res = PR.applyTable(ap, 'R\t0\nTS1\tx', {});
+check('applyTable: nothing changes when the table has mistakes', res.errors.length === 1 && ap.points.length === 5);
+const x0 = ap.points.map(q => q.x);
+PR.applyTable(ap, PR.tableOf(ap), { settings: { step: PR.stepOf(ap) * 1.5 } });
+check('applyTable: a new step spaces the points out where they are', ap.points.every((q, i) => near(q.x, x0[i] * 1.5, 1e-9)));
+// colours of pathways and the legend
+check('colours: the first pathway in the ink, the others from the palette', PR.pathColor(bp, 'A') === null && PR.pathColor(bp, 'B') === PR.PATH_COLORS[0]);
+bp.paths = { A: { color: '#112233' } };
+check('colours: a colour chosen for a pathway', PR.pathColor(bp, 'A') === '#112233' && PR.colorOfPoint(bp, bp.points[0]) === '#112233' && PR.colorOfLink(bp, bp.links[0]) === '#112233');
+check('legend: one entry per named pathway', PR.legendEntries(bp).map(e => e.name + ':' + e.color).join() === 'A:#112233,B:' + PR.PATH_COLORS[0]);
+check('legend: none with one pathway, or when turned off', PR.legendEntries(prof).length === 0 && PR.legendEntries(Object.assign({}, bp, { legend: false })).length === 0);
+const rec2 = recorder();
+BD.render.drawDocument(rec2, { styleId: 'acs-1996', molecules: [], profiles: [bp] });
+check('drawn: pathways in their colours, with a legend', rec2.ops.some(o => o.kind === 'path' && o.args[1].stroke === PR.PATH_COLORS[0]) && rec2.ops.some(o => o.kind === 'text' && o.args[2] === 'B' && o.args[3].color === PR.PATH_COLORS[0]));
+// texts: placed together, moved by hand
+const boxesOverlap = (a, b) => a[0] < b[2] && a[2] > b[0] && a[1] < b[3] && a[3] > b[1];
+const all = bp.points.flatMap(q => PR.labelsOf(bp, q, S));
+check('texts of a profile with two pathways do not overlap', all.every((a, i) => all.every((b, j) => j <= i || !boxesOverlap(a.box, b.box))), all.map(a => a.text));
+const ts2 = bp.points.find(q => q.name === 'TS2'), nm = PR.labelsOf(bp, ts2, S).find(l => l.role === 'name');
+ts2.labels = { name: [nm.off[0] + 40, nm.off[1] - 10] };
+const nm2 = PR.labelsOf(bp, ts2, S).find(l => l.role === 'name');
+check('a text moved by hand goes where it was put', nm2.byHand && near(nm2.x, nm.x + 40, 1e-6) && near(nm2.ys[0], nm.ys[0] - 10, 1e-6));
+ts2.note = 'via the enol';
+const note = PR.labelsOf(bp, ts2, S).find(l => l.role === 'note');
+check('the note goes with its name', note && near(note.x, nm2.x, 1e-6) && note.ys[0] < nm2.ys[0]);
+ts2.name = ''; ts2.labels = { name: [30, 0] };
+const lone = PR.labelsOf(bp, ts2, S).find(l => l.role === 'note');
+check('a note without a name is moved as the name', lone.byHand && lone.off[0] === 30);
+// resizing with the handle
+const rp = PR.fromTable(BR, 0, 0).profile, B0 = PR.axesBox(rp, S), saved = PR.saveShape(rp, S);
+PR.resizeTo(rp, saved, S, B0.x1 + 150, B0.y0 - 90, false);
+const B1 = PR.axesBox(rp, S);
+check('resize: the corner of the axes follows the handle', near(B1.x1, B0.x1 + 150, 0.01) && near(B1.y0, B0.y0 - 90, 0.01), [B1, B0]);
+check('resize: the bottom-left corner stays', near(B1.x0, B0.x0, 1e-6) && near(B1.y1, B0.y1, 1e-6));
+check('resize: taller energy units and wider steps, texts as they were', rp.scale > saved.scale && PR.stepOf(rp) > saved.step && PR.levelWidth(rp) === PR.levelWidth(bp));
+PR.resizeTo(rp, saved, S, B0.x1 + 150, B0.y0 - 20, true);
+check('resize with Shift keeps the proportions', near(rp.scale / saved.scale, PR.stepOf(rp) / saved.step, 1e-9));
+// the grid of the table editor, without a page
+require('../src/profile-editor.js');
+const PE = BD.profileEditor;
+const gridRows = PE.rowsFromText(BR);
+check('editor: a table into rows of the grid', gridRows.length === 9 && gridRows[5].from === 'INT1' && gridRows[5].path === 'B');
+const back2 = PE.serialize(gridRows.concat([{ name: '' }]));
+check('editor: the grid back to a table (a header, one line per row)', back2.split('\n').length === 11 && shape(PR.graphFromTable(back2)) === shape(g1));
+check('editor: messages name rows of the grid', PE.toRows('line 3: “R” is given two energies, 0 (line 2) and 3') === 'row 2: “R” is given two energies, 0 (row 1) and 3');
+let pc = PE.cellsFromPaste('Name\tΔG (kcal/mol)\tFrom\nR\t0\t\nTS\t12\tR\n', 'name');
+check('editor: a pasted block with a header row', pc.header.join() === 'name,energy,from' && pc.cells.length === 2 && pc.cells[1][2] === 'R');
+pc = PE.cellsFromPaste('Name    Energy  From\nR       0.0\nTS      12.0    R\n', 'name');
+check('editor: a pasted table aligned with spaces', pc.header.join() === 'name,energy,from' && pc.cells[0].join('|') === 'R|0.0|' && pc.cells[1].join('|') === 'TS|12.0|R');
+pc = PE.cellsFromPaste('1.5\n2.5\n3,5', 'energy');
+check('editor: a pasted column of numbers stays one column', !pc.header && pc.cells.every(c => c.length === 1) && pc.cells[2][0] === '3,5');
+pc = PE.cellsFromPaste('R 0\nTS1 12.5 TS', 'name');
+check('editor: pasted into Name, lines are read as a table', pc.cells[1].join('|') === 'TS1|12.5|TS');
+const before = [{ name: 'A', from: '' }, { name: 'B', from: '' }, { name: '', energy: '3', from: '' }, { name: 'C', from: '#3' }].map(r => Object.assign({ energy: '1', type: '', path: '', note: '', line: '', step: '' }, r));
+const after = [before[2], before[0], before[1], before[3]];
+PE.renumber(before, after);
+check('editor: references to rows follow their rows', after[3].from === '#1');
+
 // ---------------------------------------------------------------- ChemDraw XML
 const sh = SH.create([{ x: 0, y: 0, cin: null, cout: [40, -60] }, { x: 120, y: 0, cin: [80, -60], cout: null }], { dashed: true, arrow: 'end' });
 const x = BD.cdxml.toCDXML(Object.assign({}, doc, { molecules: [BD.engine.parseSmiles('CCO')], shapes: [sh] }));
@@ -128,6 +267,14 @@ check('…and back: the profile from its tag, nothing else from its picture', rt
 check('…with its values, kinds and places', rt.profiles[0].points.map(p => p.e).join() === prof.points.map(p => p.e).join() &&
   rt.profiles[0].points.map(p => p.kind).join() === prof.points.map(p => p.kind).join() && near(rt.profiles[0].points[2].x, prof.points[2].x, 0.05));
 check('…and the pen curve', rt.shapes[0].dashed && rt.shapes[0].arrow === 'end' && near(rt.shapes[0].points[0].cout[0], 40, 0.05));
+const cp = PR.fromTable(BR, 0, 0).profile;
+cp.points[1].labels = { value: [12, -8] };
+cp.paths = { B: { color: '#00aa55' } };
+const cx = BD.cdxml.toCDXML({ styleId: 'acs-1996', molecules: [], profiles: [cp] });
+check('ChemDraw XML: the colours of the pathways in the colour table', /<colortable><color r="1" g="1" b="1"\/><color r="0" g="0" b="0"\/><color r="0\.0000" g="0\.6667" b="0\.3333"\/><\/colortable>/.test(cx) && / color="4"/.test(cx));
+check('ChemDraw XML: the legend', />B<\/s>/.test(cx));
+const cb = BD.cdxml.parseCDXML(cx).profiles[0];
+check('…and back: pathways, colours, texts moved by hand and the step', cb.paths.B.color === '#00aa55' && cb.points[1].path === 'A' && near(cb.points[1].labels.value[0], 12, 1e-6) && near(cb.points[1].labels.value[1], -8, 1e-6) && near(cb.step, PR.stepOf(cp), 1e-6));
 // an energy diagram drawn with ChemDraw's own tools: a pen curve and lines
 const cd = `<?xml version="1.0"?><CDXML BondLength="14.4"><page id="1">
 <curve id="5" CurvePoints="10 50 10 50 20 50 30 10 40 10 50 10" CurveType="0"/>

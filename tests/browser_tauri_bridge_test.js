@@ -234,6 +234,22 @@ function mockTauri(files, opts) {
   check('without it, BlueMolDraft never checks by itself', !(await page.evaluate(() => window.__calls.some(c => c[0] === 'bd_update_check'))));
   await page.context().close();
 
+  log('tables for energy profiles: a spreadsheet opened with the app, and Open a table… through the host dialog');
+  page = await open(mockTauri([], { dialogFile: { name: 'profile-table.ods', b64: b64('profile-table.ods') } }));
+  await page.evaluate(b => window.__tauriMock.later({ name: 'profile-table.xlsx', b64: b }), b64('profile-table.xlsx'));
+  await page.waitForSelector('#dlg[open] .pe-grid input', { timeout: 10000 }).catch(() => {});
+  await sleep(300);
+  const filled = () => page.evaluate(() => [...document.querySelectorAll('#dlg .pe-grid tbody tr')].filter(tr => tr.querySelector('input').value).length);
+  check('a spreadsheet opened with BlueMolDraft is the table of a new energy profile', await filled() === 9, await filled());
+  await page.evaluate(() => { document.querySelector('#dlg .pe-grid tbody tr input').value = ''; });
+  await page.click('#dlg[open] .pe-tools button:has-text("Open a table")');
+  await page.waitForFunction(() => /Opened profile-table\.ods/.test(document.querySelector('#dlg .pe-msgs').textContent), null, { timeout: 10000 }).catch(() => {});
+  check('Open a table… uses the host Open dialog', await page.evaluate(() => window.__calls.some(c => c[0] === 'bd_open_dialog')) && await filled() === 9);
+  await page.keyboard.press('Control+Enter');
+  await sleep(400);
+  check('…and Ctrl+Enter draws the profile', await page.evaluate(() => (BD.app.activeDoc().profiles || []).length === 1 && BD.profiles.pathsOf(BD.app.activeDoc().profiles[0]).join() === 'A,B' && !document.querySelector('#dlg[open]')));
+  await page.context().close();
+
   log('the web page has no updater');
   {
     const ctx = await browser.newContext();

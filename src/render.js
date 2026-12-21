@@ -520,33 +520,46 @@
   /** An energy profile (BD.profiles): axes, levels, the curves and lines between them, values and names. ed.profile
    *  ({id, pointId, handles}) marks the profile being drawn on the screen. */
   function drawProfile(P, prof, S, ed) {
-    const PR = BD.profiles, fam = S.family || 'sans', fs = S.captionFontSize, color = prof.color || S.ink, lw = S.lineWidth;
+    const PR = BD.profiles, fam = S.family || 'sans', fs = S.captionFontSize, ink = prof.color || S.ink, lw = S.lineWidth;
     if (prof.axes !== false) {
-      const B = PR.axesBox(prof, S), st = { stroke: color, width: lw, cap: 'butt' };
-      const up = arrowHead(P, B.x0, B.y0, 0, -1, S, color, 0), right = arrowHead(P, B.x1, B.y1, 1, 0, S, color, 0);
+      const B = PR.axesBox(prof, S), st = { stroke: ink, width: lw, cap: 'butt' };
+      const up = arrowHead(P, B.x0, B.y0, 0, -1, S, ink, 0), right = arrowHead(P, B.x1, B.y1, 1, 0, S, ink, 0);
       P.line(B.x0, B.y1 + lw / 2, B.x0, B.y0 + up, st);
       P.line(B.x0 - lw / 2, B.y1, B.x1 - right, B.y1, st);
       const title = PR.axisTitle(prof);
-      if (title) P.text(B.x0 + fs * 0.5, B.y0 + fs * 0.85, title, { size: fs, family: fam, color, anchor: 'start' });
-      if (prof.xLabel) P.text((B.x0 + B.x1) / 2, B.y1 + fs * 1.35, prof.xLabel, { size: fs, family: fam, color, anchor: 'middle' });
+      if (title) P.text(B.x0 + fs * 0.5, B.y0 + fs * 0.85, title, { size: fs, family: fam, color: ink, anchor: 'start' });
+      if (prof.xLabel) P.text((B.x0 + B.x1) / 2, B.y1 + fs * 1.35, prof.xLabel, { size: fs, family: fam, color: ink, anchor: 'middle' });
+      // the legend: one entry per named pathway, at the top right inside the axes
+      const lg = PR.legendEntries(prof);
+      if (lg.length) {
+        const size = PR.legendSize(prof, S), x0 = B.x1 - size.w - fs * 0.6;
+        lg.forEach((e, i) => {
+          const y = B.y0 + fs * 0.9 + i * fs * 1.25, c = e.color || ink;
+          P.line(x0, y - fs * 0.3, x0 + fs * 1.4, y - fs * 0.3, { stroke: c, width: lw * 1.2, cap: 'butt' });
+          P.text(x0 + fs * 1.8, y, e.name, { size: fs, family: fam, color: c, anchor: 'start' });
+        });
+      }
     }
     for (const link of prof.links) {
       const lp = PR.linkPath(prof, link);
       if (!lp) continue;
-      P.path(lp.cmds, { stroke: color, width: lw, fill: 'none', cap: 'butt', join: 'round', dash: lp.style === 'dashed' ? [lw * 3.2, lw * 2.4] : null });
+      P.path(lp.cmds, { stroke: PR.colorOfLink(prof, link) || ink, width: lw, fill: 'none', cap: 'butt', join: 'round', dash: lp.style === 'dashed' ? [lw * 3.2, lw * 2.4] : null });
     }
-    const w = PR.levelWidth(prof);
+    const w = PR.levelWidth(prof), L = PR.layoutAll(prof, S);
     for (const q of prof.points) {
-      const at = PR.pos(prof, q);
-      if (q.kind === 'min') P.line(at.x - w / 2, at.y, at.x + w / 2, at.y, { stroke: color, width: lw, cap: 'butt' });
-      for (const l of PR.labelsOf(prof, q, S)) l.lines.forEach((ln, i) => P.text(l.x, l.ys[i], ln, { size: fs, family: fam, color, anchor: 'middle', bold: l.bold }));
+      const at = PR.pos(prof, q), c = PR.colorOfPoint(prof, q) || ink;
+      if (q.kind === 'min') P.line(at.x - w / 2, at.y, at.x + w / 2, at.y, { stroke: c, width: lw, cap: 'butt' });
+      for (const l of L.get(q.id) || []) l.lines.forEach((ln, i) => P.text(l.x, l.ys[i], ln, { size: fs, family: fam, color: c, anchor: 'middle', bold: l.bold }));
     }
     if (ed && ed.profile && ed.profile.id === prof.id) {
       const cur = ed.profile.pointId && PR.pointById(prof, ed.profile.pointId);
       if (cur) { const at = PR.pos(prof, cur); P.circle(at.x, at.y, lw * 4.5, { stroke: ACCENT, width: lw * 1.2, fill: 'none' }); }
-      if (ed.profile.handles && prof.axes !== false) {
+      if (ed.profile.handles) {
         const B = PR.axesBox(prof, S), r = lw * 2.6;
-        for (const [hx, hy] of [[B.x0, B.y0], [B.x1, B.y1], [B.x0, B.y1]]) P.rect(hx - r, hy - r, 2 * r, 2 * r, { fill: '#ffffff', stroke: ACCENT, width: lw });
+        if (prof.axes !== false) for (const [hx, hy] of [[B.x0, B.y0], [B.x1, B.y1], [B.x0, B.y1]]) P.rect(hx - r, hy - r, 2 * r, 2 * r, { fill: '#ffffff', stroke: ACCENT, width: lw });
+        // the resize handle (top right): filled, with a diagonal
+        P.rect(B.x1 - r, B.y0 - r, 2 * r, 2 * r, { fill: ACCENT, stroke: ACCENT, width: lw });
+        P.line(B.x1 - r * 0.6, B.y0 + r * 0.6, B.x1 + r * 0.6, B.y0 - r * 0.6, { stroke: '#ffffff', width: lw * 0.8 });
       }
     }
   }
