@@ -1,4 +1,4 @@
-/* BlueDraft — free drawing (BD.shapes): curves and lines of the pen tool, as ChemDraw's pen tool makes them.
+/* BlueMolDraft — free drawing (BD.shapes): curves and lines of the pen tool, as ChemDraw's pen tool makes them.
  *
  * A shape: { id, kind: 'curve', points: [{ x, y, cin, cout }], closed, dashed, bold, arrow, color }
  *   cin and cout are the point's handles ([x, y], or null): a point without handles is a corner, a point with them a

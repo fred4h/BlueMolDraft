@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-/* BlueDraft on the command line (`bluedraft`): the same chemistry and drawing code as the app (src/), for scripts
+/* BlueMolDraft on the command line (`bluemoldraft`): the same chemistry and drawing code as the app (src/), for scripts
  * and AI assistants. Pictures are written as SVG, PDF and EPS (PNG needs the app or a browser). */
 'use strict';
 
@@ -23,7 +23,7 @@ async function resolveInputToDoc(input, opts) {
   }
   if (!raw) throw new Error('Input is empty');
 
-  if (raw.startsWith('{') && raw.includes('"BlueDraft"')) {
+  if (raw.startsWith('{') && /"(BlueMolDraft|BlueDraft)"/.test(raw)) {
     const doc = BD.cdxml.parseBDraftJSON(raw);
     if (opts.style) doc.styleId = styleId;
     return doc;
@@ -101,16 +101,16 @@ async function runCli(argv) {
 
   if (cmd === 'help' || flags.help) {
     return (
-      'BlueDraft CLI\n' +
+      'BlueMolDraft CLI\n' +
       'Usage:\n' +
-      '  bluedraft inspect <smiles|name|file>\n' +
-      '  bluedraft convert <smiles|name|file> --to <smiles|mol|sdf|cdxml|bdraft|svg|pdf|eps> [--style acs-1996] [--transparent] [--out FILE]\n' +
-      '  bluedraft nmr <smiles|name|file>\n' +
-      '  bluedraft isotopes <smiles|name|file> [--adduct "[M+H]+"]\n' +
-      '  bluedraft reaction "<R1.R2>><P1>" [--mmol 1.0]\n' +
-      '  bluedraft markush "<scaffold_with_R1>" --r R1=Me,OMe,F\n' +
-      '  bluedraft tautomers <smiles|name|file>\n' +
-      '  bluedraft plugins [--run <id> <smiles|name|file>]\n'
+      '  bluemoldraft inspect <smiles|name|file>\n' +
+      '  bluemoldraft convert <smiles|name|file> --to <smiles|mol|sdf|cdxml|bdraft|svg|pdf|eps> [--style acs-1996] [--transparent] [--out FILE]\n' +
+      '  bluemoldraft nmr <smiles|name|file>\n' +
+      '  bluemoldraft isotopes <smiles|name|file> [--adduct "[M+H]+"]\n' +
+      '  bluemoldraft reaction "<R1.R2>><P1>" [--mmol 1.0]\n' +
+      '  bluemoldraft markush "<scaffold_with_R1>" --r R1=Me,OMe,F\n' +
+      '  bluemoldraft tautomers <smiles|name|file>\n' +
+      '  bluemoldraft plugins [--run <id> <smiles|name|file>]\n'
     );
   }
 
@@ -221,7 +221,7 @@ async function runCli(argv) {
 if (require.main === module) {
   runCli(process.argv.slice(2))
     .then(out => { process.stdout.write(out + (out.endsWith('\n') ? '' : '\n')); })
-    .catch(err => { process.stderr.write('bluedraft error: ' + err.message + '\n'); process.exit(1); });
+    .catch(err => { process.stderr.write('bluemoldraft error: ' + err.message + '\n'); process.exit(1); });
 }
 
 module.exports = { resolveInputToDoc, runCli };

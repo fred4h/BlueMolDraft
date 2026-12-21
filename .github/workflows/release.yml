@@ -1,6 +1,6 @@
-# BlueDraft release builds: when a release is published on GitHub (tag vX.Y.Z), build the desktop app for Linux,
-# Windows and macOS, sign the update packages with BlueDraft's update key, and attach the installers, the update files
-# (latest.json, .sig) and the single-file BlueDraft.html to that release. The repository variable RELEASE_SYSTEMS (for
+# BlueMolDraft release builds: when a release is published on GitHub (tag vX.Y.Z), build the desktop app for Linux,
+# Windows and macOS, sign the update packages with BlueMolDraft's update key, and attach the installers, the update files
+# (latest.json, .sig) and the single-file BlueMolDraft.html to that release. The repository variable RELEASE_SYSTEMS (for
 # example "linux" or "linux,windows"), or the systems field of "Run workflow", builds fewer systems.
 #
 # Needs, once (docs/developer-guide.md, "Releases"):
@@ -80,7 +80,7 @@ jobs:
           [ -s desktop/updater-key.pub ] || { echo "::error::desktop/updater-key.pub is missing: the update key has not been set up yet."; exit 1; }
           [ -n "$TAURI_SIGNING_PRIVATE_KEY" ] || { echo "::error::The secret TAURI_SIGNING_PRIVATE_KEY is missing."; exit 1; }
           probe="$RUNNER_TEMP/update-key-check.txt"
-          printf 'BlueDraft release check\n' > "$probe"
+          printf 'BlueMolDraft release check\n' > "$probe"
           if ! npx --yes @tauri-apps/cli@2 signer sign "$probe" > "$RUNNER_TEMP/sign.log" 2>&1; then
             grep -iE "error|fail|incorrect|wrong" "$RUNNER_TEMP/sign.log" | tail -n 3
             if [ -z "$TAURI_SIGNING_PRIVATE_KEY_PASSWORD" ]; then
@@ -155,7 +155,7 @@ jobs:
           body=$(gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json body --jq .body 2>/dev/null || true)
           name=$(gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json name --jq .name 2>/dev/null || true)
           { echo "body<<BD_NOTES_END"; printf '%s\n' "$body"; echo "BD_NOTES_END"; } >> "$GITHUB_OUTPUT"
-          echo "name=${name:-BlueDraft $TAG}" >> "$GITHUB_OUTPUT"
+          echo "name=${name:-BlueMolDraft $TAG}" >> "$GITHUB_OUTPUT"
       - name: Build, sign and attach
         uses: tauri-apps/tauri-action@v0
         env:
@@ -258,10 +258,10 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: ${{ needs.check.outputs.tag }}
-      - name: Attach BlueDraft.html
+      - name: Attach BlueMolDraft.html
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           TAG: ${{ needs.check.outputs.tag }}
         run: |
           python3 tools/build.py
-          gh release upload "$TAG" dist/BlueDraft.html --clobber --repo "$GITHUB_REPOSITORY"
+          gh release upload "$TAG" dist/BlueMolDraft.html --clobber --repo "$GITHUB_REPOSITORY"

@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="286.17pt" height="105.09pt" viewBox="0 0 286.17 105.09">
 <title>Scheme 1</title>
-<desc>Made with BlueDraft 0.1.0</desc>
+<desc>Made with BlueMolDraft 0.1.0</desc>
 <rect x="0" y="0" width="286.17" height="105.09" fill="#ffffff"/>
 <polygon points="204.52,42.59 200.2,44.21 201.15,42.59 200.2,40.97" fill="#000000" stroke="#000000" stroke-width="0.3" stroke-linejoin="round"/>
 <line x1="157.72" y1="42.59" x2="201.5" y2="42.59" fill="none" stroke="#000000" stroke-width="0.6" stroke-linejoin="round"/>

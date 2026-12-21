@@ -1,6 +1,6 @@
 # Contributing
 
-Thank you for helping. BlueDraft is a vibe-coded project: most of its code was written by AI assistants from its
+Thank you for helping. BlueMolDraft is a vibe-coded project: most of its code was written by AI assistants from its
 author's instructions, and changes are welcome in the same way as in any other project.
 
 - **Problems**: open an issue with what you did, what you expected and what happened; attach the drawing if you can

@@ -1,4 +1,4 @@
-/* BlueDraft — ChemDraw XML (.cdxml) reading and writing, MDL RXN, BlueDraft's own .bdraft documents, HELM.
+/* BlueMolDraft — ChemDraw XML (.cdxml) reading and writing, MDL RXN, BlueMolDraft's own .bdraft documents, HELM.
  * Dual Browser + Node.js module attaching to BD.cdxml.
  */
 (function (root) {
@@ -58,11 +58,11 @@
   const richEscape = s => String(s).replace(/[\\^_{}]/g, c => '\\' + c);
   const plainText = t => (kids(t, 's').length ? kids(t, 's').map(s => s.text || '').join('') : (t.text || '')).trim();
 
-  /** ChemDraw XML (.cdxml) to a BlueDraft document {molecules, arrows, curvedArrows, annotations, styleId, warnings}.
+  /** ChemDraw XML (.cdxml) to a BlueMolDraft document {molecules, arrows, curvedArrows, annotations, styleId, warnings}.
    *  Read: fragments (atoms with elements, charges, isotopes, labels; abbreviations and R-groups as labels; bonds
    *  with their order, wedges, hashes, wavy and bold display, also reversed), groups, reaction arrows (modern
    *  <arrow> and older line graphics), curved arrows (as arcs), free text with subscripts and superscripts.
-   *  Drawings are scaled so that their median bond is BlueDraft's 40 units. warnings lists what was skipped. */
+   *  Drawings are scaled so that their median bond is BlueMolDraft's 40 units. warnings lists what was skipped. */
   function parseCDXML(xmlText) {
     const text = String(xmlText || '');
     const tree = parseXML(text);
@@ -183,9 +183,9 @@
           const rich = runsToRich(c);
           if (p.length >= 2 && isFinite(p[0]) && rich.trim()) texts.push({ x: p[0], y: p[1], text: rich, just: c.attrs.Justification || c.attrs.LabelJustification || 'Left' });
         } else if (c.name === 'curve') readCurve(c);
-        else if (c.name === 'group' && BD.profiles && kids(c, 'objecttag').some(o => o.attrs.Name === PROFILE_TAG)) {
-          // a profile written by BlueDraft: the tag holds it; the lines and texts beside it are its picture for ChemDraw
-          try { profilesRaw.push(JSON.parse(kids(c, 'objecttag').find(o => o.attrs.Name === PROFILE_TAG).attrs.Value)); }
+        else if (c.name === 'group' && BD.profiles && kids(c, 'objecttag').some(isProfileTag)) {
+          // a profile written by BlueMolDraft: the tag holds it; the lines and texts beside it are its picture for ChemDraw
+          try { profilesRaw.push(JSON.parse(kids(c, 'objecttag').find(isProfileTag).attrs.Value)); }
           catch (e) { walk(c); }
         } else if (c.name === 'group' || c.name === 'page' || c.name === 'altgroup') walk(c);
         else if (!/^(colortable|fonttable|step|scheme|templategrid|bracketedgroup|bracketattachment|crossingbond|chemicalproperty|objecttag|annotation|spectrum|embeddedobject|stylesheet)$/.test(c.name)) skip(c.name);
@@ -242,7 +242,8 @@
   }
 
   // ---------------------------------------------------------------- energy profiles and curves in ChemDraw XML
-  const PROFILE_TAG = 'BlueDraft energy profile';
+  const PROFILE_TAG = 'BlueMolDraft energy profile';
+  const isProfileTag = o => o.attrs.Name === PROFILE_TAG || o.attrs.Name === 'BlueDraft energy profile';   // also the earlier name
   /** A profile with its lengths in page points (k: points per world unit), for the tag that brings it back. */
   function profileInPoints(prof, k) {
     const out = JSON.parse(JSON.stringify(BD.profiles.normalize(prof)));
@@ -263,7 +264,7 @@
     delete out.units;
     return BD.profiles.normalize(out);
   }
-  /** ChemDraw elements of one profile: a group with BlueDraft's tag (ChemDraw keeps it, BlueDraft reads it back), the
+  /** ChemDraw elements of one profile: a group with BlueMolDraft's tag (ChemDraw keeps it, BlueMolDraft reads it back), the
    *  axes as arrows, levels and straight links as lines, curved links as <curve>, values and names as text. */
   function profileXml(prof, f, k, newId) {
     const S = BD.styles.get('acs-1996'), PR = BD.profiles, out = [];
@@ -302,9 +303,9 @@
     return `<curve id="${newId()}" CurvePoints="${BD.shapes.curvePoints(sh, (x, y) => [f(x), f(y)]).join(' ')}" CurveType="${BD.shapes.curveType(sh)}"${sh.closed ? ' Closed="yes"' : ''}${heads ? heads + ' ArrowheadType="Solid" HeadSize="1000"' : ''}/>`;
   }
 
-  /** A BlueDraft document as ChemDraw XML: fragments (labels with their hydrogens, charges, isotopes, wedges,
+  /** A BlueMolDraft document as ChemDraw XML: fragments (labels with their hydrogens, charges, isotopes, wedges,
    *  hashes, wavy and bold bonds), reaction arrows with their conditions, free text, energy profiles (drawn as
-   *  ChemDraw lines, curves and text, plus a tag that brings the profile back into BlueDraft) and pen curves.
+   *  ChemDraw lines, curves and text, plus a tag that brings the profile back into BlueMolDraft) and pen curves.
    *  Abbreviations are written as labels without their structure, and curved arrows are not written yet. */
   function toCDXML(doc) {
     const mols = doc.molecules || [], arrows = doc.arrows || [], annotations = doc.annotations || [];
@@ -315,7 +316,7 @@
     const lines = [
       '<?xml version="1.0" encoding="UTF-8" ?>',
       '<!DOCTYPE CDXML SYSTEM "http://www.cambridgesoft.com/xml/cdxml.dtd" >',
-      `<CDXML CreationProgram="BlueDraft ${escXml(VERSION())}" BondLength="14.40" LineWidth="0.60" BoldWidth="2" BondSpacing="18" HashSpacing="2.50" MarginWidth="1.60" ChainAngle="120" LabelFont="3" LabelSize="10" CaptionFont="3" CaptionSize="10">`,
+      `<CDXML CreationProgram="BlueMolDraft ${escXml(VERSION())}" BondLength="14.40" LineWidth="0.60" BoldWidth="2" BondSpacing="18" HashSpacing="2.50" MarginWidth="1.60" ChainAngle="120" LabelFont="3" LabelSize="10" CaptionFont="3" CaptionSize="10">`,
       '<colortable><color r="1" g="1" b="1"/><color r="0" g="0" b="0"/></colortable>',
       '<fonttable><font id="3" charset="iso-8859-1" name="Arial"/></fonttable>',
       '<page id="1">'
@@ -388,7 +389,7 @@
   /** Export reaction components (reactants -> products) as an MDL RXN V2000 string. */
   function toRXN(reactants, products) {
     const rList = reactants || [], pList = products || [];
-    const header = `$RXN\n\n      BlueDraft ${VERSION()}\n\n${String(rList.length).padStart(3)}${String(pList.length).padStart(3)}\n`;
+    const header = `$RXN\n\n      BlueMolDraft ${VERSION()}\n\n${String(rList.length).padStart(3)}${String(pList.length).padStart(3)}\n`;
     const body = [...rList, ...pList].map(m => '$MOL\n' + BD.engine.toMol(m)).join('');
     return header + body;
   }
@@ -455,12 +456,12 @@
 
   function toBDraftJSON(doc) {
     return JSON.stringify({
-      app: 'BlueDraft',
+      app: 'BlueMolDraft',
       version: VERSION(),
       fileFormat: 1,
       title: doc.title || 'Untitled',
       mode: doc.mode || 'structure',
-      styleId: doc.styleId || 'bluedraft-light',
+      styleId: doc.styleId || 'bluemoldraft-light',
       molecules: doc.molecules || [],
       arrows: doc.arrows || [],
       curvedArrows: doc.curvedArrows || [],
@@ -475,11 +476,12 @@
 
   function parseBDraftJSON(text) {
     const obj = JSON.parse(text);
-    if (!obj || obj.app !== 'BlueDraft') throw new Error('Not a valid .bdraft document');
+    // 'BlueDraft': the program's name until December 2026
+    if (!obj || (obj.app !== 'BlueMolDraft' && obj.app !== 'BlueDraft')) throw new Error('Not a valid .bdraft document');
     return {
       title: obj.title || 'Untitled',
       mode: obj.mode || 'structure',
-      styleId: BD.styles ? BD.styles.normalize(obj.styleId) : (obj.styleId || 'bluedraft-light'),
+      styleId: BD.styles ? BD.styles.normalize(obj.styleId) : (obj.styleId || 'bluemoldraft-light'),
       molecules: (obj.molecules || []).map(BD.engine.normalizeMol),
       arrows: obj.arrows || [],
       curvedArrows: obj.curvedArrows || [],

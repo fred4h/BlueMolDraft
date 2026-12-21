@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-/* BlueDraft stdio Model Context Protocol (MCP) Server (`bluedraft-mcp`).
+/* BlueMolDraft stdio Model Context Protocol (MCP) Server (`bluemoldraft-mcp`).
  * Exposes deterministic chemical intelligence, nomenclature, NMR, MS isotopes, stoichiometry,
  * Markush enumeration, and SVG/CDXML/PDF rendering to AI assistants.
  */
@@ -7,7 +7,7 @@
 
 const fs = require('fs');
 const readline = require('readline');
-const { resolveInputToDoc } = require('./bluedraft_cli.js');
+const { resolveInputToDoc } = require('./bluemoldraft_cli.js');
 const BD = globalThis.BD;
 
 const TOOLS = [
@@ -82,7 +82,7 @@ const TOOLS = [
       properties: {
         query: { type: 'string' },
         format: { type: 'string', enum: ['svg', 'cdxml', 'mol', 'bdraft', 'pdf', 'eps'], default: 'svg' },
-        style: { type: 'string', enum: ['acs-1996', 'compact', 'slides', 'bluedraft-light', 'bluedraft-dark'], default: 'acs-1996', description: 'Drawing style; sizes in points as in ChemDraw (acs-1996: 14.4 pt bonds, Helvetica 10 pt).' },
+        style: { type: 'string', enum: ['acs-1996', 'compact', 'slides', 'bluemoldraft-light', 'bluemoldraft-dark'], default: 'acs-1996', description: 'Drawing style; sizes in points as in ChemDraw (acs-1996: 14.4 pt bonds, Helvetica 10 pt).' },
         out_path: { type: 'string', description: 'Optional path to save output file.' }
       },
       required: ['query']
@@ -90,7 +90,7 @@ const TOOLS = [
   },
   {
     name: 'run_plugin',
-    description: 'Run one of BlueDraft\'s built-in analysis plugins (lipinski-veber-auditor, green-chemistry-metrics, nmr-diagnostic-reporter).',
+    description: 'Run one of BlueMolDraft\'s built-in analysis plugins (lipinski-veber-auditor, green-chemistry-metrics, nmr-diagnostic-reporter).',
     inputSchema: {
       type: 'object',
       properties: {
@@ -201,7 +201,7 @@ async function handleJsonRpc(msg) {
       result = {
         protocolVersion: '2024-11-05',
         capabilities: { tools: {} },
-        serverInfo: { name: 'bluedraft-mcp', version: BD.version }
+        serverInfo: { name: 'bluemoldraft-mcp', version: BD.version }
       };
     } else if (method === 'ping') {
       result = {};

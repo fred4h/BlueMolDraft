@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Build BlueDraft from this source tree and install it for the current user (no root needed):
+# Build BlueMolDraft from this source tree and install it for the current user (no root needed):
 #     tools/install-linux.sh            build and install into ~/.local
 #     tools/install-linux.sh --uninstall
 # Needs Rust (cargo), Python 3 and the WebKitGTK 4.1 development files:
@@ -10,7 +10,7 @@
 set -euo pipefail
 here="$(cd "$(dirname "$0")/.." && pwd)"
 prefix="${PREFIX:-$HOME/.local}"
-bin="$prefix/bin/bluedraft"
+bin="$prefix/bin/bluemoldraft"
 apps="$prefix/share/applications"
 icons="$prefix/share/icons/hicolor"
 mime="$prefix/share/mime"
@@ -22,11 +22,11 @@ refresh() {
 }
 
 if [ "${1:-}" = "--uninstall" ]; then
-  rm -f "$bin" "$apps/org.bluedraft.BlueDraft.desktop" "$mime/packages/org.bluedraft.BlueDraft.xml"
-  for s in 16 24 32 48 64 128 256 512; do rm -f "$icons/${s}x${s}/apps/bluedraft.png"; done
-  rm -f "$icons/scalable/apps/bluedraft.svg"
+  rm -f "$bin" "$apps/org.bluemoldraft.BlueMolDraft.desktop" "$mime/packages/org.bluemoldraft.BlueMolDraft.xml"
+  for s in 16 24 32 48 64 128 256 512; do rm -f "$icons/${s}x${s}/apps/bluemoldraft.png"; done
+  rm -f "$icons/scalable/apps/bluemoldraft.svg"
   refresh
-  echo "BlueDraft removed from $prefix"
+  echo "BlueMolDraft removed from $prefix"
   exit 0
 fi
 
@@ -39,13 +39,13 @@ cd "$here"
 python3 tools/build.py
 (cd desktop/src-tauri && cargo build --release --locked --features custom-protocol)
 
-install -Dm755 desktop/src-tauri/target/release/bluedraft "$bin"
-install -Dm644 packaging/linux/org.bluedraft.BlueDraft.desktop "$apps/org.bluedraft.BlueDraft.desktop"
-sed -i "s|^Exec=bluedraft|Exec=$bin|" "$apps/org.bluedraft.BlueDraft.desktop"
-install -Dm644 desktop/src-tauri/linux/org.bluedraft.BlueDraft.xml "$mime/packages/org.bluedraft.BlueDraft.xml"
-for s in 16 24 32 48 64 128 256 512; do install -Dm644 "native/icons/icon_$s.png" "$icons/${s}x${s}/apps/bluedraft.png"; done
-install -Dm644 tools/icon.svg "$icons/scalable/apps/bluedraft.svg"
+install -Dm755 desktop/src-tauri/target/release/bluemoldraft "$bin"
+install -Dm644 packaging/linux/org.bluemoldraft.BlueMolDraft.desktop "$apps/org.bluemoldraft.BlueMolDraft.desktop"
+sed -i "s|^Exec=bluemoldraft|Exec=$bin|" "$apps/org.bluemoldraft.BlueMolDraft.desktop"
+install -Dm644 desktop/src-tauri/linux/org.bluemoldraft.BlueMolDraft.xml "$mime/packages/org.bluemoldraft.BlueMolDraft.xml"
+for s in 16 24 32 48 64 128 256 512; do install -Dm644 "native/icons/icon_$s.png" "$icons/${s}x${s}/apps/bluemoldraft.png"; done
+install -Dm644 tools/icon.svg "$icons/scalable/apps/bluemoldraft.svg"
 refresh
 echo
-echo "BlueDraft installed: $bin (and in your applications menu)."
+echo "BlueMolDraft installed: $bin (and in your applications menu)."
 case ":$PATH:" in *":$prefix/bin:"*) ;; *) echo "Note: $prefix/bin is not in your PATH; start it from the menu or with $bin";; esac

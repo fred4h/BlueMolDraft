@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""Build BlueDraft: the single self-contained page and the files the desktop app is built from.
+"""Build BlueMolDraft: the single self-contained page and the files the desktop app is built from.
 
-    python3 tools/build.py            # writes dist/BlueDraft.html, desktop/www/ and the app icons
+    python3 tools/build.py            # writes dist/BlueMolDraft.html, desktop/www/ and the app icons
 
 Needs only Python 3 (as BluePlot's and BlueMolecule's builds). Every script and the stylesheet of src/index.html are
 inlined; the chemistry libraries in src/vendor are part of the page. RDKit's WebAssembly (InChI) goes into the single
-page as base64, so that BlueDraft.html works offline from a file, and beside the page in desktop/www/vendor for the
+page as base64, so that BlueMolDraft.html works offline from a file, and beside the page in desktop/www/vendor for the
 desktop app, which loads it from there (a smaller page that starts faster).
 The PNG icons in native/icons are made from tools/icon.svg by tools/render_icons.js (Node.js and Playwright) and kept
 in the repository, as is desktop/src-tauri/icons/icon.ico (tools/make_ico.py, Pillow). The desktop app itself is
@@ -35,7 +35,7 @@ def check_versions():
         'desktop/src-tauri/Cargo.toml': re.search(r'^version = "([^"]+)"', (DESKTOP / 'src-tauri' / 'Cargo.toml').read_text(encoding='utf-8'), re.M).group(1),
         'desktop/src-tauri/tauri.conf.json': json.loads((DESKTOP / 'src-tauri' / 'tauri.conf.json').read_text(encoding='utf-8'))['version'],
         'package.json': json.loads((ROOT / 'package.json').read_text(encoding='utf-8'))['version'],
-        'desktop/src-tauri/Cargo.lock': re.search(r'name = "bluedraft"\nversion = "([^"]+)"', (DESKTOP / 'src-tauri' / 'Cargo.lock').read_text(encoding='utf-8')).group(1),
+        'desktop/src-tauri/Cargo.lock': re.search(r'name = "bluemoldraft"\nversion = "([^"]+)"', (DESKTOP / 'src-tauri' / 'Cargo.lock').read_text(encoding='utf-8')).group(1),
         'packaging/arch/PKGBUILD': re.search(r'^pkgver=(\S+)', (ROOT / 'packaging' / 'arch' / 'PKGBUILD').read_text(encoding='utf-8'), re.M).group(1),
     }
     if len(set(found.values())) != 1:
@@ -95,7 +95,7 @@ def main():
     html, n, nc = inline_html(wasm_inline=True)
     print('inlined %d scripts and %d stylesheets' % (n, nc))
     DIST.mkdir(exist_ok=True)
-    out = DIST / 'BlueDraft.html'
+    out = DIST / 'BlueMolDraft.html'
     out.write_text(html, encoding='utf-8')
     print('wrote %s (%.1f MB), version %s' % (out.relative_to(ROOT), out.stat().st_size / 1048576, VERSION))
     www = DESKTOP / 'www'

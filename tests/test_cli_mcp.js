@@ -3,8 +3,8 @@ const assert = require('assert');
 const path = require('path');
 const { execFileSync, spawn } = require('child_process');
 
-const CLI = path.join(__dirname, '..', 'cli', 'bluedraft_cli.js');
-const MCP = path.join(__dirname, '..', 'cli', 'bluedraft_mcp.js');
+const CLI = path.join(__dirname, '..', 'cli', 'bluemoldraft_cli.js');
+const MCP = path.join(__dirname, '..', 'cli', 'bluemoldraft_mcp.js');
 
 function runCliCmd(args) {
   return execFileSync('node', [CLI, ...args], { encoding: 'utf8', timeout: 15000 });
@@ -40,7 +40,7 @@ async function testMcpStdio() {
   proc.kill();
 
   const byId = new Map(replies.map(r => [r.id, r]));
-  assert.strictEqual(byId.get(1).result.serverInfo.name, 'bluedraft-mcp');
+  assert.strictEqual(byId.get(1).result.serverInfo.name, 'bluemoldraft-mcp');
   assert(byId.get(2).result.tools.length >= 8);
   const asp = JSON.parse(byId.get(3).result.content[0].text);
   assert.strictEqual(asp.formula, 'C9H8O4');

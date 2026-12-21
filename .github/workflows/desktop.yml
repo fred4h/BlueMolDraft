@@ -1,4 +1,4 @@
-# BlueDraft desktop app (Tauri 2). A push builds the Linux app only (the system BlueDraft is used on first); "Run
+# BlueMolDraft desktop app (Tauri 2). A push builds the Linux app only (the system BlueMolDraft is used on first); "Run
 # workflow" can build Windows or macOS too. Each build is started once with a self-test (it opens a SMILES file and a
 # ChemDraw XML file, exports the drawing, computes an InChIKey and an MMFF94 model, saves through the host) and its
 # installers are kept as run artifacts.
@@ -82,9 +82,9 @@ jobs:
           printf 'CC(=O)Oc1ccccc1C(=O)O aspirin\n' > selftest/aspirin.smi
           cp tests/fixtures/chemdraw-sample.cdxml selftest/drawing.cdxml
           case "${{ matrix.name }}" in
-            linux)   exe=desktop/src-tauri/target/release/bluedraft; run=(dbus-run-session -- xvfb-run -a -s "-screen 0 1600x1000x24") ;;
-            windows) exe=desktop/src-tauri/target/release/bluedraft.exe; run=() ;;
-            macos)   exe=desktop/src-tauri/target/release/bluedraft; run=() ;;
+            linux)   exe=desktop/src-tauri/target/release/bluemoldraft; run=(dbus-run-session -- xvfb-run -a -s "-screen 0 1600x1000x24") ;;
+            windows) exe=desktop/src-tauri/target/release/bluemoldraft.exe; run=() ;;
+            macos)   exe=desktop/src-tauri/target/release/bluemoldraft; run=() ;;
           esac
           [ -f "$exe" ] || { echo "no executable"; exit 1; }
           here="$PWD"
@@ -105,7 +105,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: BlueDraft-${{ matrix.name }}
+          name: BlueMolDraft-${{ matrix.name }}
           if-no-files-found: ignore
           path: |
             desktop/src-tauri/target/release/bundle/deb/*.deb

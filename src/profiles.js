@@ -1,4 +1,4 @@
-/* BlueDraft — energy profiles (BD.profiles): free-energy and potential-energy diagrams, drawn to scale.
+/* BlueMolDraft — energy profiles (BD.profiles): free-energy and potential-energy diagrams, drawn to scale.
  *
  * A profile is one object of the drawing:
  *   { id, kind: 'profile', x, y          where energy 0 sits (x is the origin of the points' x offsets)

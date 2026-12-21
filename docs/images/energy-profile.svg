@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="488.16pt" height="151.9pt" viewBox="0 0 488.16 151.9">
 <title>Energy profile</title>
-<desc>Made with BlueDraft 0.1.0</desc>
+<desc>Made with BlueMolDraft 0.1.0</desc>
 <rect x="0" y="0" width="488.16" height="151.9" fill="#ffffff"/>
 <polygon points="8.4,7.2 10.02,11.52 8.4,10.57 6.78,11.52" fill="#000000" stroke="#000000" stroke-width="0.3" stroke-linejoin="round"/>
 <polygon points="480.96,143.5 476.64,145.12 477.59,143.5 476.64,141.88" fill="#000000" stroke="#000000" stroke-width="0.3" stroke-linejoin="round"/>

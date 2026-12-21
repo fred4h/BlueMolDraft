@@ -1,4 +1,4 @@
-# BlueDraft tests: the chemistry and drawing modules in Node.js (names, formulas, valences, the renderer, ChemDraw
+# BlueMolDraft tests: the chemistry and drawing modules in Node.js (names, formulas, valences, the renderer, ChemDraw
 # XML, reactions, spectra estimates, image encoders, the command line and MCP server), then the interface in Chromium
 # for the page and for the single built file, and the desktop app's side of the page with a stand-in for Tauri
 # (documents, dialogs, saving, the updater, the self-test script).
@@ -31,7 +31,7 @@ jobs:
           npm install --no-save playwright@1
           npx playwright install --with-deps chromium
           node tests/browser_test.js
-          PAGE="file://$PWD/dist/BlueDraft.html" OUT=/tmp/bdui-dist node tests/browser_test.js
+          PAGE="file://$PWD/dist/BlueMolDraft.html" OUT=/tmp/bdui-dist node tests/browser_test.js
           SERVE=desktop/www OUT=/tmp/bdui-www node tests/browser_test.js
           node tests/browser_tauri_bridge_test.js
       - name: Screenshots

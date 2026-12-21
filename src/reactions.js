@@ -1,4 +1,4 @@
-/* BlueDraft — reaction interpretation, stoichiometry/reagent table, atom mapping, atom economy, and Markush enumeration/collection.
+/* BlueMolDraft — reaction interpretation, stoichiometry/reagent table, atom mapping, atom economy, and Markush enumeration/collection.
  * Dual Browser + Node.js module attaching to BD.reactions.
  */
 (function (root) {
@@ -79,7 +79,7 @@
   }
 
   function atomFormulaCounts(mol) {
-    // from the element counts BlueDraft keeps per structure (calcProperties is remembered until the molecule changes)
+    // from the element counts BlueMolDraft keeps per structure (calcProperties is remembered until the molecule changes)
     const counts = {};
     for (const c of BD.engine.calcProperties(mol).composition) counts[c.symbol] = c.count;
     return counts;
@@ -241,7 +241,7 @@
     return sites;
   }
 
-  /** Enumerate Markush R-group combinations into concrete BlueDraft molecules.
+  /** Enumerate Markush R-group combinations into concrete BlueMolDraft molecules.
    *  @param {object} scaffoldMol - molecule containing R1, R2, ... dummy vertices
    *  @param {object} rGroupMap - e.g. { R1: ['Me', 'OMe', 'F'], R2: ['Cl', 'CF3'] }
    */

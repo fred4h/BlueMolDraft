@@ -1,4 +1,4 @@
-/* BlueDraft — the application (BD.app): documents (tabs), files (open, save, save as, export through the desktop
+/* BlueMolDraft — the application (BD.app): documents (tabs), files (open, save, save as, export through the desktop
  * app's dialogs or the browser's downloads), the side panels (build, properties, reaction, spectra, 3D, plugins),
  * the spectrum plot, menus and shortcuts, About and the updater (as in BlueMolecule and BluePlot), and the recovery
  * of unsaved drawings after a crash. */
@@ -98,7 +98,7 @@
     ta.remove();
   }
 
-  const MIME = { bdraft: 'application/x-bluedraft', cdxml: 'chemical/x-cdxml', mol: 'chemical/x-mdl-molfile', sdf: 'chemical/x-mdl-sdfile', rxn: 'chemical/x-mdl-rxnfile', smi: 'chemical/x-daylight-smiles',
+  const MIME = { bdraft: 'application/x-bluemoldraft', cdxml: 'chemical/x-cdxml', mol: 'chemical/x-mdl-molfile', sdf: 'chemical/x-mdl-sdfile', rxn: 'chemical/x-mdl-rxnfile', smi: 'chemical/x-daylight-smiles',
     svg: 'image/svg+xml', pdf: 'application/pdf', eps: 'application/postscript', png: 'image/png', tiff: 'image/tiff', jpg: 'image/jpeg', json: 'application/json' };
   const safeName = s => (String(s || 'drawing').replace(/[\\/:*?"<>|\u0000-\u001f]+/g, '_').trim() || 'drawing').slice(0, 120);
   const baseName = d => safeName((d && d.title) || 'drawing').replace(/\.(bdraft|cdxml|mol|sdf|sd|rxn|smi|smiles|txt|json)$/i, '');
@@ -184,7 +184,7 @@
   function updateTitle() {
     const d = activeDoc();
     const t = d ? (d.dirty ? '• ' : '') + (d.title || 'Untitled') : '';
-    if (typeof document !== 'undefined') document.title = (t ? t + ' — ' : '') + 'BlueDraft';
+    if (typeof document !== 'undefined') document.title = (t ? t + ' — ' : '') + 'BlueMolDraft';
     const el = $('#doc-title');
     if (el) el.textContent = d ? (d.fileName || d.title || 'Untitled') + (d.dirty ? ' •' : '') : '';
     renderDocList();
@@ -223,7 +223,7 @@
       id,
       title: title || `Drawing ${state.nextDocNum - 1}`,
       mode: 'structure',
-      styleId: state.theme === 'dark' ? 'bluedraft-dark' : 'bluedraft-light',
+      styleId: state.theme === 'dark' ? 'bluemoldraft-dark' : 'bluemoldraft-light',
       fileId: null,
       fileName: null,
       dirty: false,
@@ -511,7 +511,7 @@
     $('#hud-formula').textContent = p ? `Formula: ${p.formula}` : 'Formula: —';
     $('#hud-mw').textContent = p ? `MW: ${p.molecularWeight.toFixed(2)} g/mol` : 'MW: —';
     $('#hud-name').textContent = state.resolvedName || (p ? 'No name found' : 'Empty drawing');
-    $('#hud-name').title = state.resolvedName ? '' : (p ? 'BlueDraft names its list of common compounds and simple chains; for others, insert by name with PubChem allowed (Build panel).' : '');
+    $('#hud-name').title = state.resolvedName ? '' : (p ? 'BlueMolDraft names its list of common compounds and simple chains; for others, insert by name with PubChem allowed (Build panel).' : '');
   }
 
   // ---------------- Bottom Interactive Spectrum Plot ----------------
@@ -718,7 +718,7 @@
 
     $('#chk-allow-net').onchange = e => {
       BD.fetchdb.setAllowed(e.target.checked);
-      toast(e.target.checked ? 'PubChem allowed: names BlueDraft cannot read are looked up there' : 'PubChem not allowed: BlueDraft works offline');
+      toast(e.target.checked ? 'PubChem allowed: names BlueMolDraft cannot read are looked up there' : 'PubChem not allowed: BlueMolDraft works offline');
     };
     $('#btn-pubchem-fetch').onclick = async () => {
       const q = $('#inp-name-smiles').value.trim();
@@ -1206,13 +1206,13 @@
       <div class="sec">
         <h3>AI Agent / MCP Server &amp; Headless CLI</h3>
         <p style="font-size:11.5px; color:var(--muted); margin:0 0 6px;">
-          BlueDraft includes a deterministic local stdio MCP server (<code>bluedraft-mcp</code>), CLI (<code>bluedraft</code>), and Agent Skill (<code>skills/bluedraft/SKILL.md</code>) using the exact same chemistry core.
+          BlueMolDraft includes a deterministic local stdio MCP server (<code>bluemoldraft-mcp</code>), CLI (<code>bluemoldraft</code>), and Agent Skill (<code>skills/bluemoldraft/SKILL.md</code>) using the exact same chemistry core.
         </p>
         <div class="codebox">{
   "mcpServers": {
-    "bluedraft": {
+    "bluemoldraft": {
       "command": "node",
-      "args": ["cli/bluedraft_mcp.js"]
+      "args": ["cli/bluemoldraft_mcp.js"]
     }
   }
 }</div>
@@ -1236,7 +1236,7 @@
       };
     });
     $('#btn-copy-mcp').onclick = () => copyText(JSON.stringify({
-      mcpServers: { bluedraft: { command: 'node', args: ['cli/bluedraft_mcp.js'] } }
+      mcpServers: { bluemoldraft: { command: 'node', args: ['cli/bluemoldraft_mcp.js'] } }
     }, null, 2), 'Copied MCP JSON config');
   }
 
@@ -1300,7 +1300,7 @@
     // a drawing that was never changed (the welcome aspirin) gives way to the first file opened
     const fresh = state.docs.length === 1 && !activeDoc().dirty && !activeDoc().fileName;
     const replaceFresh = () => { if (fresh && state.docs.length > 1) { const old = state.docs.shift(); if (state.activeDocId === old.id) state.activeDocId = state.docs[0].id; renderDocList(); } };
-    if (s.startsWith('{') && s.includes('"BlueDraft"')) {
+    if (s.startsWith('{') && /"(BlueMolDraft|BlueDraft)"/.test(s)) {   // files saved before the rename say BlueDraft
       const parsed = BD.cdxml.parseBDraftJSON(s);
       const d = createDoc(stripExt(filename) || parsed.title, parsed);
       d.fileName = filename || null;
@@ -1503,7 +1503,7 @@
     try { saved = JSON.parse(localStorage.getItem(AUTOSAVE_KEY) || 'null'); } catch (e) { saved = null; }
     if (!saved || !Array.isArray(saved.docs) || !saved.docs.length) return;
     const when = new Date(saved.time).toLocaleString();
-    const v = await BD.ui.dialog({ title: 'Recover unsaved drawings?', body: 'BlueDraft closed on ' + when + ' with ' + saved.docs.length + ' unsaved drawing' + (saved.docs.length > 1 ? 's' : '') + '.',
+    const v = await BD.ui.dialog({ title: 'Recover unsaved drawings?', body: 'BlueMolDraft closed on ' + when + ' with ' + saved.docs.length + ' unsaved drawing' + (saved.docs.length > 1 ? 's' : '') + '.',
       buttons: [{ label: 'Discard them', value: false }, { label: 'Recover', value: true, primary: true }] });
     if (!v) { try { localStorage.removeItem(AUTOSAVE_KEY); } catch (e) { /* ignore */ } return; }
     for (const r of saved.docs) {
@@ -1518,8 +1518,8 @@
     const T = window.BD_TAURI || {}, el = BD.ui.el;
     const logo = el('div.about-logo');
     logo.innerHTML = document.querySelector('.brand svg') ? document.querySelector('.brand svg').outerHTML : '';
-    const v = await BD.ui.dialog({ title: 'About BlueDraft', body: el('div.about', logo,
-      el('h2', 'BlueDraft ' + VERSION),
+    const v = await BD.ui.dialog({ title: 'About BlueMolDraft', body: el('div.about', logo,
+      el('h2', 'BlueMolDraft ' + VERSION),
       el('p', 'Chemical structures and reaction schemes for publications, in the spirit of ChemDraw and ChemSketch.'),
       el('p', 'By Frederico Henrique Do. C. R. Ferreira · MIT License'),
       el('p', el('a', { href: 'https://github.com/fred4h/BlueMolDraft', target: '_blank', rel: 'noopener' }, 'github.com/fred4h/BlueMolDraft')),
@@ -1537,8 +1537,8 @@
     s = String(s || '');
     if (/valid release JSON|\b404\b/i.test(s)) return 'GitHub did not give the update information. A new release is probably still being prepared (its files appear about twenty minutes after it is published): try again later.';
     if (/platform\b.*\bnot found|`platforms`/i.test(s)) return 'The newest release has no update for this system yet (its files may still be building): try again later.';
-    if (/signature|minisign/i.test(s)) return 'The update did not carry a valid BlueDraft signature, so nothing was installed. Download the new version from the Releases page instead.';
-    if (/error sending request|dns|resolve|connect|network|timed? ?out|unreachable|offline|tls|certificate/i.test(s)) return 'BlueDraft could not reach GitHub. Check the internet connection (and any proxy or firewall), then try again.';
+    if (/signature|minisign/i.test(s)) return 'The update did not carry a valid BlueMolDraft signature, so nothing was installed. Download the new version from the Releases page instead.';
+    if (/error sending request|dns|resolve|connect|network|timed? ?out|unreachable|offline|tls|certificate/i.test(s)) return 'BlueMolDraft could not reach GitHub. Check the internet connection (and any proxy or firewall), then try again.';
     return 'The check did not succeed.';
   }
   /** Help › Check for updates (manual), or the opt-in check at start-up (quiet unless there is a new version). */
@@ -1549,20 +1549,20 @@
     let r;
     try { r = await up.check(); } catch (e) { r = { supported: up.supported, available: false, error: String((e && e.message) || e) }; }
     r = r || {};
-    if (!manual) { if (r.available) toast('BlueDraft ' + r.version + ' is available: Help › Check for updates.'); return; }
+    if (!manual) { if (r.available) toast('BlueMolDraft ' + r.version + ' is available: Help › Check for updates.'); return; }
     const auto = el('input', { type: 'checkbox', 'data-upd': 'auto' });
     auto.checked = updatesAuto();
-    const box = r.supported === false ? [] : [el('label.dlg-check', auto, ' Check for updates when BlueDraft starts'),
-      el('p.dlg-note', 'A check asks GitHub for the latest release and sends nothing else. It never happens unless you ask or tick this box, and BlueDraft uses the network for nothing else (PubChem only when you allow it).')];
+    const box = r.supported === false ? [] : [el('label.dlg-check', auto, ' Check for updates when BlueMolDraft starts'),
+      el('p.dlg-note', 'A check asks GitHub for the latest release and sends nothing else. It never happens unless you ask or tick this box, and BlueMolDraft uses the network for nothing else (PubChem only when you allow it).')];
     const keep = () => { if (r.supported !== false) setUpdatesAuto(auto.checked); };
     if (!r.available) {
-      await BD.ui.dialog({ title: 'Updates', body: el('div.upd', el('p', r.supported === false && r.error ? r.error : r.error ? updateErrorText(r.error) : 'BlueDraft ' + r.current + ' is the latest version.'),
+      await BD.ui.dialog({ title: 'Updates', body: el('div.upd', el('p', r.supported === false && r.error ? r.error : r.error ? updateErrorText(r.error) : 'BlueMolDraft ' + r.current + ' is the latest version.'),
         r.error && r.supported !== false ? el('p.dlg-note', 'The updater said: ' + r.error) : null, box) });
       keep();
       return;
     }
     const self = up.selfInstall !== false;
-    const v = await BD.ui.dialog({ title: 'BlueDraft ' + r.version + ' is available', body: el('div.upd',
+    const v = await BD.ui.dialog({ title: 'BlueMolDraft ' + r.version + ' is available', body: el('div.upd',
       el('p', 'You have version ' + r.current + (r.date ? '; this one was released on ' + String(r.date).slice(0, 10) : '') + '.'),
       r.notes ? el('div.upd-notes', plainNotes(r.notes)) : null,
       self ? null : el('p.dlg-note', 'This is a .deb installation: install the new .deb package from the Releases page to update.'), box),
@@ -1738,7 +1738,7 @@
     $('#act-updates').onclick = () => checkUpdates(true);
     $('#act-about').onclick = about;
     const brand = $('.brand');
-    if (brand) { brand.style.cursor = 'pointer'; brand.title = 'About BlueDraft'; brand.onclick = about; }
+    if (brand) { brand.style.cursor = 'pointer'; brand.title = 'About BlueMolDraft'; brand.onclick = about; }
 
     // modes, fit, theme
     $('#mode-structure').onclick = () => setMode('structure');
@@ -1749,8 +1749,8 @@
       document.documentElement.setAttribute('data-theme', state.theme);
       try { localStorage.setItem('bluedraft.theme', state.theme); } catch (e) { /* ignore */ }
       const d = activeDoc();
-      if (d && (d.styleId === 'bluedraft-dark' || d.styleId === 'bluedraft-light')) {
-        d.styleId = state.theme === 'dark' ? 'bluedraft-dark' : 'bluedraft-light';
+      if (d && (d.styleId === 'bluemoldraft-dark' || d.styleId === 'bluemoldraft-light')) {
+        d.styleId = state.theme === 'dark' ? 'bluemoldraft-dark' : 'bluemoldraft-light';
         syncToolbarToDoc();
       }
       editor.render();

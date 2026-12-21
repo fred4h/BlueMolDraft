@@ -1,6 +1,6 @@
-// BlueDraft desktop app (Tauri 2): a native window around the same page as BlueDraft.html, and the host side of
+// BlueMolDraft desktop app (Tauri 2): a native window around the same page as BlueMolDraft.html, and the host side of
 // BD.native (src/native-bridge.js, kind "tauri-app"). It is BluePlot's host (and BlueMolecule's before it) with
-// BlueDraft's names. The page asks; this answers:
+// BlueMolDraft's names. The page asks; this answers:
 //   bd_ready          documents named on the command line, by "Open with" or by a second launch (then "bd-open" events)
 //   bd_read           bytes of such a document, on demand
 //   bd_open_dialog    the system's Open dialog, giving documents read the same way
@@ -9,7 +9,7 @@
 //   bd_copy, bd_log   the clipboard and a log file
 //   bd_open_url       web links in the default browser, not in this window
 //   bd_info           version, system and memory
-//   bd_update_check, bd_update_install   the built-in updater (signed with BlueDraft's own key)
+//   bd_update_check, bd_update_install   the built-in updater (signed with BlueMolDraft's own key)
 //   bd_self_test_done the report of `--self-test=report.json` (used by the cloud builds)
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
@@ -184,7 +184,7 @@ fn bd_info(app: AppHandle) -> Value {
 
 #[tauri::command]
 async fn bd_read(docs: State<'_, Docs>, file_id: String, offset: u64, length: u64) -> Result<tauri::ipc::Response, String> {
-    let path = docs.path(&file_id).ok_or_else(|| "This file is not open in BlueDraft.".to_string())?;
+    let path = docs.path(&file_id).ok_or_else(|| "This file is not open in BlueMolDraft.".to_string())?;
     let mut f = File::open(&path).map_err(|e| format!("Could not open {}: {}", path.display(), e))?;
     f.seek(SeekFrom::Start(offset)).map_err(|e| format!("Could not read {}: {}", path.display(), e))?;
     let n = length.min(READ_MAX);
@@ -284,7 +284,7 @@ fn bd_copy(app: AppHandle, text: String) -> bool {
 fn bd_log(app: AppHandle, level: String, message: String) {
     if let Ok(dir) = app.path().app_log_dir() {
         let _ = std::fs::create_dir_all(&dir);
-        if let Ok(mut f) = OpenOptions::new().create(true).append(true).open(dir.join("bluedraft.log")) {
+        if let Ok(mut f) = OpenOptions::new().create(true).append(true).open(dir.join("bluemoldraft.log")) {
             let msg: String = message.chars().take(8000).collect();
             let _ = writeln!(f, "{} [{}] {}", now(), level.chars().take(16).collect::<String>(), msg);
         }
@@ -294,7 +294,7 @@ fn bd_log(app: AppHandle, level: String, message: String) {
 #[tauri::command]
 fn bd_open_url(app: AppHandle, url: String) -> Result<(), String> {
     if !(url.starts_with("https://") || url.starts_with("http://") || url.starts_with("mailto:")) {
-        return Err("Only web and e-mail links open outside BlueDraft.".to_string());
+        return Err("Only web and e-mail links open outside BlueMolDraft.".to_string());
     }
     use tauri_plugin_opener::OpenerExt;
     app.opener().open_url(url, None::<&str>).map_err(|e| e.to_string())
@@ -315,7 +315,7 @@ fn bd_self_test_done(app: AppHandle, test: State<'_, SelfTest>, report: Value, i
 
 // ---------------------------------------------------------------- updates
 
-/// BlueDraft's public update key, given to release builds (BD_UPDATER_PUBKEY); other builds do not update.
+/// BlueMolDraft's public update key, given to release builds (BD_UPDATER_PUBKEY); other builds do not update.
 fn updater_key() -> Option<&'static str> {
     option_env!("BD_UPDATER_PUBKEY").filter(|k| !k.trim().is_empty())
 }
@@ -334,7 +334,7 @@ struct UpdateInfo {
 
 fn updater(app: &AppHandle) -> Result<tauri_plugin_updater::Updater, String> {
     use tauri_plugin_updater::UpdaterExt;
-    let key = updater_key().ok_or_else(|| "This copy of BlueDraft was built without the update key (a test or source build), so it does not look for updates. The AppImage and installers on the Releases page do.".to_string())?;
+    let key = updater_key().ok_or_else(|| "This copy of BlueMolDraft was built without the update key (a test or source build), so it does not look for updates. The AppImage and installers on the Releases page do.".to_string())?;
     let url = tauri::Url::parse(UPDATE_URL).map_err(|e| e.to_string())?;
     app.updater_builder()
         .pubkey(key)
@@ -390,7 +390,7 @@ fn main() {
 
     let app = tauri::Builder::default()
         .plugin(tauri_plugin_single_instance::init(|app, argv, cwd| {
-            // a second launch (Open with while BlueDraft runs): its documents go to this window
+            // a second launch (Open with while BlueMolDraft runs): its documents go to this window
             let l = parse_args(&argv, Path::new(&cwd));
             deliver(app, l.files);
             if let Some(w) = app.get_webview_window("main") {
@@ -426,7 +426,7 @@ fn main() {
             let init = format!("window.BD_TAURI = Object.freeze({});\n{}", marker, SELF_TEST_JS);
             let nav = handle.clone();
             WebviewWindowBuilder::new(app, "main", WebviewUrl::App("index.html".into()))
-                .title("BlueDraft")
+                .title("BlueMolDraft")
                 .inner_size(1440.0, 900.0)
                 .min_inner_size(900.0, 600.0)
                 .disable_drag_drop_handler() // files dropped on the window reach the page, as in a browser
@@ -454,7 +454,7 @@ fn main() {
             Ok(())
         })
         .build(tauri::generate_context!())
-        .expect("BlueDraft could not start");
+        .expect("BlueMolDraft could not start");
 
     app.run(|handle, event| {
         // macOS gives documents opened from the Finder or the Dock as events, not on the command line

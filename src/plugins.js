@@ -1,7 +1,7 @@
-/* BlueDraft — plugins (BD.plugins).
+/* BlueMolDraft — plugins (BD.plugins).
  * A plugin declares permissions ('read:document', 'read:selection', 'analyze:chemistry', 'write:annotations') and its
  * run(ctx) gets only the functions they name. This limits what a plugin is handed, but it is not a sandbox: plugins run
- * in the page like the rest of BlueDraft. Only BlueDraft's own plugins exist; loading plugins from files would need a
+ * in the page like the rest of BlueMolDraft. Only BlueMolDraft's own plugins exist; loading plugins from files would need a
  * real sandbox (a Worker) first.
  */
 (function (root) {
@@ -86,7 +86,7 @@
     };
   }
 
-  // BlueDraft's own plugins
+  // BlueMolDraft's own plugins
   register({
     id: 'lipinski-veber-auditor',
     name: 'Lipinski & Veber Medicinal Chemistry Auditor',

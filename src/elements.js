@@ -1,4 +1,4 @@
-/* BlueDraft — periodic table, isotopic abundances, CPK colors, and covalent/vdW radii.
+/* BlueMolDraft — periodic table, isotopic abundances, CPK colors, and covalent/vdW radii.
  * Dual Browser + Node.js module attaching to BD.el.
  */
 (function (root) {

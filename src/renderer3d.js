@@ -1,4 +1,4 @@
-/* BlueDraft — interactive 3D Molecule Viewer (Canvas-2D shaded depth-sorted engine + optional WebGL2 acceleration).
+/* BlueMolDraft — interactive 3D Molecule Viewer (Canvas-2D shaded depth-sorted engine + optional WebGL2 acceleration).
  * Renders Ball & Stick, Sticks, Spacefill (CPK), and Wireframe models with quaternion trackball rotation, zoom, and atom labels.
  */
 (function (root) {

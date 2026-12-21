@@ -1,4 +1,4 @@
-/* BlueDraft — the drawing of a document (BD.render): molecules, reaction and curved arrows, text, boxes, TLC plates,
+/* BlueMolDraft — the drawing of a document (BD.render): molecules, reaction and curved arrows, text, boxes, TLC plates,
  * stencils and quiz grids, drawn through a BD.draw painter. The screen (an SVG painter in world units) and every
  * exported file (SVG, PDF, EPS through the painters in points; PNG, TIFF, JPEG through the canvas painter) use this
  * one drawing, so a figure looks the same everywhere.
@@ -660,21 +660,21 @@
     opts = opts || {};
     const f = figure(doc, opts), P = D().svgPainter(f.w, f.h);
     paint(P, doc, f, opts);
-    return P.done(doc.title || 'BlueDraft drawing');
+    return P.done(doc.title || 'BlueMolDraft drawing');
   }
   /** Vector PDF (one page the size of the drawing) as bytes. */
   function exportPDF(doc, opts) {
     opts = opts || {};
     const f = figure(doc, opts), P = D().pdfPainter(f.w, f.h);
     paint(P, doc, f, opts);
-    return P.done(doc.title || 'BlueDraft drawing');
+    return P.done(doc.title || 'BlueMolDraft drawing');
   }
   /** Encapsulated PostScript (no transparency) as a string. */
   function exportEPS(doc, opts) {
     opts = Object.assign({}, opts, { transparent: false });
     const f = figure(doc, opts), P = D().epsPainter(f.w, f.h);
     paint(P, doc, f, opts);
-    return P.done(doc.title || 'BlueDraft drawing');
+    return P.done(doc.title || 'BlueMolDraft drawing');
   }
   /** Pixels of the document at dpi (default 300) through a canvas: {width, height, data (RGBA)}. Browser only. */
   function rasterize(doc, opts) {

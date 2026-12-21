@@ -1,11 +1,11 @@
-# BlueDraft user guide
+# BlueMolDraft user guide
 
-BlueDraft draws chemical structures and reaction schemes and prepares them as figures. The window has the menus and
+BlueMolDraft draws chemical structures and reaction schemes and prepares them as figures. The window has the menus and
 the style at the top, the tools on the left, the drawing in the middle with the element bar under it, the spectra
 below it and the panels on the right (Build, Properties, Reaction, Spectra, 3D / Bio, Plugins / AI). Each open drawing
 is a tab above the panels.
 
-![BlueDraft at start-up](images/welcome.png)
+![BlueMolDraft at start-up](images/welcome.png)
 
 ## Drawing
 
@@ -25,7 +25,7 @@ is a tab above the panels.
 | Clean up | Ctrl+Shift+K redraws the selected molecule with regular bond lengths and angles |
 | Zoom, pan | The wheel zooms at the pointer; drag with the middle button, Alt+drag or the hand tool to pan; Ctrl+0 fits the drawing; Ctrl+= and Ctrl+− zoom |
 
-Hydrogens on heteroatoms are drawn by BlueDraft: an oxygen with one bond is written OH (or HO when its bond comes from
+Hydrogens on heteroatoms are drawn by BlueMolDraft: an oxygen with one bond is written OH (or HO when its bond comes from
 the right), a nitrogen NH₂ or H₂N, the hydrogen of a ring NH goes above or below the N. Charges are written as
 superscripts; a charged carbon in a chain shows only its charge.
 
@@ -87,7 +87,7 @@ height of its energy, so the drawing cannot drift from the numbers.
   line is moved away from it.
 - Profiles are part of the drawing: they are saved in `.bdraft` files, exported with everything else (SVG, PDF, EPS,
   pictures) and written to ChemDraw XML as ChemDraw lines, curves and text — so ChemDraw shows them — with a tag that
-  BlueDraft reads back as an editable profile.
+  BlueMolDraft reads back as an editable profile.
 
 ## Free drawing (pen)
 
@@ -99,12 +99,12 @@ a closed shape. Curves and lines drawn with ChemDraw's own tools open as pen cur
 
 ## Chemistry
 
-- **Properties**: name (from BlueDraft's list of common compounds and for unbranched chains), formula, exact mass,
+- **Properties**: name (from BlueMolDraft's list of common compounds and for unbranched chains), formula, exact mass,
   molecular weight, elemental analysis, logP and logS, TPSA, donors and acceptors, rotatable bonds, rings, Lipinski's
   rule of five, drug-likeness, CIP descriptors, rough pKa sites, SMILES, InChI and InChIKey, the chemistry check
   (valences, charges, unknown labels) and tautomers.
 - **Structure › Show R/S and E/Z labels** writes the descriptors on the drawing (and in exported figures while on).
-- **Build**: type a name (common or simple systematic), a CAS number or SMILES and press Insert. Names BlueDraft cannot
+- **Build**: type a name (common or simple systematic), a CAS number or SMILES and press Insert. Names BlueMolDraft cannot
   read can come from PubChem once you tick *Allow PubChem network*; nothing else uses the network.
 - **Spectra**: the MS isotope pattern for the adduct you choose, the fragmentation cutter (✂: drag across bonds), and
   estimated ¹H and ¹³C shifts. The shifts come from simple increment rules — use them for orientation, not to assign
@@ -123,13 +123,13 @@ the zoom, so figures drop into a journal template at 100 %. File › Figure sett
 | ACS Document 1996 | ACS journals and most others: the ChemDraw style sheet's values |
 | Compact (small figures) | The ACS proportions at 85 %, for schemes that must fit a column |
 | Slides and posters | Heavier lines and larger labels |
-| BlueDraft Light / Dark | Coloured heteroatoms on white or on dark navy, for the screen |
+| BlueMolDraft Light / Dark | Coloured heteroatoms on white or on dark navy, for the screen |
 
 ## Files
 
 | Format | Open | Save |
 |---|---|---|
-| BlueDraft (`.bdraft`) | ✓ | ✓ File › Save (Ctrl+S) and Save as (Ctrl+Shift+S) |
+| BlueMolDraft (`.bdraft`) | ✓ | ✓ File › Save (Ctrl+S) and Save as (Ctrl+Shift+S) |
 | ChemDraw XML (`.cdxml`) | ✓ structures, labels and abbreviations, wedges and hashes, arrows with their conditions, text | ✓ |
 | Molfile (`.mol`), SD file (`.sdf`) | ✓ (the first 48 molecules of an SD file) | ✓ |
 | Reaction file (`.rxn`) | ✓ | ✓ |
@@ -137,20 +137,20 @@ the zoom, so figures drop into a journal template at 100 %. File › Figure sett
 | HELM | paste a peptide | — |
 
 Energy profiles and pen curves are kept in `.bdraft` files and written to ChemDraw XML (as lines, curves and text that
-ChemDraw shows, plus a tag that brings a profile back into BlueDraft); curves and plain lines in ChemDraw files open as
+ChemDraw shows, plus a tag that brings a profile back into BlueMolDraft); curves and plain lines in ChemDraw files open as
 pen curves.
 
 Open files with File › Open (Ctrl+O), by dropping them on the window, from the file manager (*Open with*) or from the
-command line (`bluedraft drawing.cdxml`). Paste SMILES, molfiles, CDXML or HELM with Ctrl+Shift+V. When a ChemDraw file
-holds things BlueDraft does not read yet (brackets, shapes), the message after opening lists them.
+command line (`bluemoldraft drawing.cdxml`). Paste SMILES, molfiles, CDXML or HELM with Ctrl+Shift+V. When a ChemDraw file
+holds things BlueMolDraft does not read yet (brackets, shapes), the message after opening lists them.
 
-Unsaved drawings are kept in the background: if BlueDraft closes unexpectedly, it offers to recover them at the next
+Unsaved drawings are kept in the background: if BlueMolDraft closes unexpectedly, it offers to recover them at the next
 start.
 
 ## Updates
 
 Help › Check for updates… asks GitHub for the latest release; a new version is installed only when its signature
-matches BlueDraft's key ([installation](installation.md#updates)).
+matches BlueMolDraft's key ([installation](installation.md#updates)).
 
 ## Shortcuts
 

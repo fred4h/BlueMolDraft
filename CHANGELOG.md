@@ -2,7 +2,9 @@
 
 ## 0.1.0 — not released yet
 
-The first version in the Blue suite, rebuilt from the earlier BlueDraft prototype on the basis of BluePlot and
+The program is called **BlueMolDraft** (BlueDraft until December 2026); its repository is fred4h/BlueMolDraft.
+
+The first version in the Blue suite, rebuilt from the earlier prototype on the basis of BluePlot and
 BlueMolecule ([review](docs/review-2026-12.md)).
 
 - Drawing: bonds, chains that zig-zag by themselves, rings fused on bonds and grown from atoms, wedges and hashes,
@@ -12,10 +14,10 @@ BlueMolecule ([review](docs/review-2026-12.md)).
 - Labels as in journal figures: hydrogens on heteroatoms (OH and HO, NH₂ and H₂N, NH above or below), the element
   centred on its atom, bonds stopping short of labels, double bonds inside rings, charges and isotopes as superscripts.
 - Styles with ChemDraw's sizes in points: ACS Document 1996 (14.4 pt bonds, 0.6 pt lines, Helvetica 10 pt), Compact,
-  Slides and posters, BlueDraft Light and Dark.
+  Slides and posters, BlueMolDraft Light and Dark.
 - Figures in SVG, PDF and EPS (text stays text, same sizes as in the style) and PNG, TIFF and JPEG at the resolution
   set in File › Figure settings; Edit › Copy as SVG.
-- Files: BlueDraft drawings (`.bdraft`), ChemDraw XML (`.cdxml`: structures, labels, wedges and hashes, arrows with
+- Files: BlueMolDraft drawings (`.bdraft`), ChemDraw XML (`.cdxml`: structures, labels, wedges and hashes, arrows with
   their conditions, text; read and written), molfiles, SD files, reaction files, SMILES files, HELM. Open several
   files at once, by dropping them on the window or from the file manager.
 - Reactions: arrows with conditions, curved arrows and fishhooks, the stoichiometry table, balance, atom economy,
@@ -26,8 +28,8 @@ BlueMolecule ([review](docs/review-2026-12.md)).
 - Unsaved drawings are recovered after a crash; the title shows unsaved changes; closing asks before discarding.
 - The desktop app for Linux (AppImage, `.deb`, Arch package), Windows and macOS, with its own icon, file
   associations, one window for all files and signed updates from GitHub releases (Help › Check for updates).
-- The single-file `BlueDraft.html` that runs in a browser without installing anything, RDKit included.
-- The command line (`bluedraft`) and the MCP server (`bluedraft-mcp`) draw figures with the same code as the program.
+- The single-file `BlueMolDraft.html` that runs in a browser without installing anything, RDKit included.
+- The command line (`bluemoldraft`) and the MCP server (`bluemoldraft-mcp`) draw figures with the same code as the program.
 - Energy profiles: free-energy diagrams drawn to scale, by clicking (minima as levels, transition states as the tops
   of parabolas, dashed lines between minima) or from a table of names and energies pasted from a spreadsheet; points
   dragged to new energies, named and typed exactly; branches; axes with ΔG and units; texts kept off the lines;
