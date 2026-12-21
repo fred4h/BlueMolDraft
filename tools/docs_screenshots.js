@@ -9,7 +9,7 @@ const fs = require('fs');
   fs.mkdirSync(out, { recursive: true });
   const browser = await chromium.launch(process.env.CHROME ? { executablePath: process.env.CHROME, args: ['--no-sandbox'] } : {});
   const page = await browser.newPage({ viewport: { width: 1440, height: 860 }, deviceScaleFactor: 1 });
-  await page.goto('file://' + path.join(root, 'dist', 'BlueDraft.html'));
+  await page.goto('file://' + path.join(root, 'dist', 'BlueMolDraft.html'));
   await page.waitForFunction(() => window.BD && BD.app && BD.app.activeDoc());
   await page.waitForFunction(() => /RDKit ready/.test(document.getElementById('status-engine').textContent), null, { timeout: 30000 }).catch(() => {});
   await page.waitForTimeout(1800);

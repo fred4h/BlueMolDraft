@@ -1,4 +1,4 @@
-/* BlueDraft — small helpers shared by every module (BD.util, from BluePlot). No DOM code: the same file loads in Node for the tests. */
+/* BlueMolDraft — small helpers shared by every module (BD.util, from BluePlot). No DOM code: the same file loads in Node for the tests. */
 (function (BD) {
   'use strict';
   const isNum = v => typeof v === 'number' && isFinite(v);

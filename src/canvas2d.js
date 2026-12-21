@@ -1,10 +1,10 @@
-/* BlueDraft — the drawing canvas (BD.canvas2d.mountEditor): tools, mouse and keyboard on the <svg> of the page.
+/* BlueMolDraft — the drawing canvas (BD.canvas2d.mountEditor): tools, mouse and keyboard on the <svg> of the page.
  * The drawing itself is BD.render's (the same as in exported files); this module edits the document:
  *   bonds (single, double, triple, wedge, hash, wavy; clicking a bond cycles its order), chains, rings (on empty
  *   space, sprouted from an atom or fused on a bond), elements (the quick bar or a key over an atom: C N O S P F
  *   L(Cl) B(Br) I H), charges, reaction and curved arrows, text, boxes, TLC plates, quiz grids, stencils, the mass
  *   fragmentation cutter; selection (click, Shift-click, box), moving molecules, the selection or one atom (Shift),
- *   deleting, copy and paste inside BlueDraft, pan (middle button, Alt-drag, the hand tool) and zoom (wheel, at the
+ *   deleting, copy and paste inside BlueMolDraft, pan (middle button, Alt-drag, the hand tool) and zoom (wheel, at the
  *   pointer). A bond drawn onto an atom of another molecule joins the two molecules.
  * Every change goes through api.pushSnapshot() (undo) and api.onDocChanged(). */
 (function (root) {

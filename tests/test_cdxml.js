@@ -5,7 +5,7 @@ const BD = load();
 const { engine, cdxml } = BD;
 
 // a file in the layout ChemDraw writes (labels with their own positions, a nickname holding its structure, a reversed
-// wedge, an arrow with an old-style copy, conditions as text near the arrow, a rectangle BlueDraft does not read)
+// wedge, an arrow with an old-style copy, conditions as text near the arrow, a rectangle BlueMolDraft does not read)
 const d = cdxml.parseCDXML(fixture('chemdraw-sample.cdxml').toString('utf8'));
 const m = d.molecules[0];
 check('one molecule, the nickname not read as a second one', d.molecules.length === 1 && m.atoms.length === 5, d.molecules.map(x => x.atoms.length));
@@ -22,7 +22,7 @@ check('what was skipped is reported', d.warnings.length === 1 && /Rectangle/.tes
 const bl = m.bonds.map(b => { const p = m.atoms.find(a => a.id === b.a1), q = m.atoms.find(a => a.id === b.a2); return Math.hypot(p.x - q.x, p.y - q.y); }).sort((a, b) => a - b);
 check('scaled to 40-unit bonds', Math.abs(bl[2] - 40) < 0.1, bl);
 
-// a round trip through BlueDraft's writer
+// a round trip through BlueMolDraft's writer
 const r1 = engine.parseSmiles('C[C@@H](O)C(=O)O');
 r1.atoms.forEach(a => { a.x -= 150; });
 const p1 = engine.parseSmiles('CC(=O)C(=O)O');
@@ -57,9 +57,18 @@ const rgx = cdxml.toCDXML({ title: 'R', styleId: 'acs-1996', molecules: [rg], ar
 check('R1 is written as a generic nickname', /NodeType="GenericNickname" GenericNickname="R1"/.test(rgx));
 check('a generic nickname reads back as R1', cdxml.parseCDXML(rgx).molecules[0].atoms.some(a => a.alias === 'R1' && !(a.Z > 0)));
 
+// drawings saved before the program was renamed (BlueDraft) still open
+const oldFile = JSON.stringify({ app: 'BlueDraft', version: '0.1.0', fileFormat: 1, title: 'old', styleId: 'bluedraft-dark', molecules: [engine.parseSmiles('CCO')], arrows: [], curvedArrows: [], annotations: [] });
+const oldDoc = cdxml.parseBDraftJSON(oldFile);
+check('a .bdraft saved as BlueDraft opens, with its style under the new name', oldDoc.molecules.length === 1 && oldDoc.styleId === 'bluemoldraft-dark');
+check('new files are written as BlueMolDraft', JSON.parse(cdxml.toBDraftJSON(oldDoc)).app === 'BlueMolDraft');
+const oldTag = cdxml.toCDXML({ title: 'p', styleId: 'acs-1996', molecules: [], arrows: [], curvedArrows: [], annotations: [], profiles: [BD.profiles.fromRows([{ name: 'A', e: 0, kind: 'min' }, { name: 'B', e: 5, kind: 'min' }], 0, 0)] })
+  .replace('BlueMolDraft energy profile', 'BlueDraft energy profile');
+check('a ChemDraw file with the earlier profile tag gives its profile back', cdxml.parseCDXML(oldTag).profiles.length === 1);
+
 // RXN and HELM
 const rxnTxt = cdxml.toRXN([r1], [p1]);
-check('RXN written', rxnTxt.startsWith('$RXN') && rxnTxt.includes('BlueDraft ' + BD.version));
+check('RXN written', rxnTxt.startsWith('$RXN') && rxnTxt.includes('BlueMolDraft ' + BD.version));
 const rxn = cdxml.parseRXN(rxnTxt);
 check('RXN read', rxn.reactants.length === 1 && rxn.products.length === 1);
 const helm = cdxml.parseHELM('PEPTIDE1{A.G.S.K}$$$$');

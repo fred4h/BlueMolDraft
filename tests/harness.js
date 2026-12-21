@@ -1,4 +1,4 @@
-/* BlueDraft tests: loads src/ modules into the global BD (as the page does) and counts checks (BluePlot's harness). */
+/* BlueMolDraft tests: loads src/ modules into the global BD (as the page does) and counts checks (BluePlot's harness). */
 'use strict';
 const fs = require('fs'), path = require('path');
 const SRC = path.join(__dirname, '..', 'src');

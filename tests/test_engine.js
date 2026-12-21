@@ -101,7 +101,7 @@ const { engine, el } = BD;
     const r = engine.nameToStructure(n);
     check('no guess for ' + n, !r, r && engine.toSmiles(r.mol));
   }
-  await rejects('an unknown name says what to try', () => engine.nameToStructureAsync('frobnicate'), /not in BlueDraft's list/);
+  await rejects('an unknown name says what to try', () => engine.nameToStructureAsync('frobnicate'), /not in BlueMolDraft's list/);
 
   // structures to names: the list, simple chains, and no name rather than a wrong one
   check('aspirin is named', engine.structureToName(aspirin) === 'aspirin');

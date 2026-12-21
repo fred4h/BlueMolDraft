@@ -17,7 +17,7 @@
   <rect x="40" y="40" width="944" height="944" rx="210" fill="url(#bg)"/>
   <rect x="40" y="40" width="944" height="944" rx="210" fill="url(#glow)"/>
   <rect x="40" y="40" width="944" height="944" rx="210" fill="none" stroke="#3d5f9c" stroke-width="10" opacity="0.6"/>
-  <!-- a benzene ring drawn the way BlueDraft draws it: the double bonds inside the ring -->
+  <!-- a benzene ring drawn the way BlueMolDraft draws it: the double bonds inside the ring -->
   <g fill="none" stroke-linecap="round" stroke-linejoin="round">
     <polygon points="452,236 662,357 662,599 452,720 242,599 242,357" stroke="#e4eeff" stroke-width="46"/>
     <line x1="452" y1="318" x2="595" y2="400" stroke="#9cc1ff" stroke-width="34"/>

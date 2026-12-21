@@ -1,4 +1,4 @@
-/* BlueDraft — chemical templates, functional groups, BioDraw & glassware stencils, TLC plate & multiple-choice quiz grid builders.
+/* BlueMolDraft — chemical templates, functional groups, BioDraw & glassware stencils, TLC plate & multiple-choice quiz grid builders.
  * Dual Browser + Node.js module attaching to BD.templates.
  */
 (function (root) {

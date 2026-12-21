@@ -1,4 +1,4 @@
-/* BlueDraft — unified chemistry kernel (BD.engine).
+/* BlueMolDraft — unified chemistry kernel (BD.engine).
  * Combines OpenChemLib (SMILES, MOL/SDF, 2D clean, CIP R/S & E/Z, MMFF94 3D conformers, logP/logS/TPSA/druglikeness)
  * with RDKit WASM (InChI/InChIKey, SMARTS, descriptors), plus offline superatom expansion, tautomer enumeration,
  * valence validation, pKa estimation, and IUPAC/CAS Name <-> Structure translation (with local OPSIN sidecar hook).
@@ -1244,11 +1244,11 @@
         }
       } catch (e) { /* ignore */ }
     }
-    // the command line and the MCP server: OPSIN (Java) when BLUEDRAFT_OPSIN_JAR names its jar file
-    if (typeof require === 'function' && typeof process !== 'undefined' && process.env && process.env.BLUEDRAFT_OPSIN_JAR) {
+    // the command line and the MCP server: OPSIN (Java) when BLUEMOLDRAFT_OPSIN_JAR names its jar file
+    if (typeof require === 'function' && typeof process !== 'undefined' && process.env && process.env.BLUEMOLDRAFT_OPSIN_JAR) {
       try {
         const { execFileSync } = require('child_process');
-        const smi = execFileSync('java', ['-jar', process.env.BLUEDRAFT_OPSIN_JAR, '-osmi'], { input: q + '\n', encoding: 'utf8', timeout: 20000 }).trim().split(/\r?\n/)[0];
+        const smi = execFileSync('java', ['-jar', process.env.BLUEMOLDRAFT_OPSIN_JAR, '-osmi'], { input: q + '\n', encoding: 'utf8', timeout: 20000 }).trim().split(/\r?\n/)[0];
         if (smi) {
           const mol = parseSmiles(smi, opts);
           mol.title = q;
@@ -1261,12 +1261,12 @@
       if (res && res.mol) return { mol: res.mol, source: 'pubchem', resolvedName: q };
     }
     const hint = (typeof window === 'undefined')
-      ? 'Try SMILES, or set BLUEDRAFT_OPSIN_JAR to the jar file of OPSIN (needs Java).'
+      ? 'Try SMILES, or set BLUEMOLDRAFT_OPSIN_JAR to the jar file of OPSIN (needs Java).'
       : 'Try SMILES, or allow PubChem in the Build panel.';
-    throw new Error(`“${q}” is not in BlueDraft's list of names and is not a systematic name it can read. ${hint}`);
+    throw new Error(`“${q}” is not in BlueMolDraft's list of names and is not a systematic name it can read. ${hint}`);
   }
 
-  /** A name for a drawn molecule: its common name when it is in BlueDraft's list, else a systematic name for the
+  /** A name for a drawn molecule: its common name when it is in BlueMolDraft's list, else a systematic name for the
    *  simple cases this function names exactly — unbranched acyclic chains with at most one C=C or C≡C and at most one
    *  of -OH, -NH2, C=O (aldehyde or ketone), -COOH, -C≡N or one halogen (propan-2-ol, (E)-but-2-ene, butan-2-one,
    *  1-chloropropane). Anything else gives '' (no name) rather than a wrong one. */

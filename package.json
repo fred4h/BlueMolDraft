@@ -1,13 +1,13 @@
 {
-  "name": "bluedraft",
+  "name": "bluemoldraft",
   "version": "0.1.0",
   "private": true,
-  "description": "BlueDraft: chemical structure drawing, reactions, properties and spectra",
+  "description": "BlueMolDraft: chemical structure drawing, reactions, properties and spectra",
   "license": "MIT",
   "author": "Frederico Henrique Do. C. R. Ferreira",
   "bin": {
-    "bluedraft": "./cli/bluedraft_cli.js",
-    "bluedraft-mcp": "./cli/bluedraft_mcp.js"
+    "bluemoldraft": "./cli/bluemoldraft_cli.js",
+    "bluemoldraft-mcp": "./cli/bluemoldraft_mcp.js"
   },
   "scripts": {
     "build": "python3 tools/build.py",

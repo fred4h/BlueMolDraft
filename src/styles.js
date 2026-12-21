@@ -1,4 +1,4 @@
-/* BlueDraft — drawing styles (BD.styles), given like ChemDraw's document settings: bond length, line widths, bond
+/* BlueMolDraft — drawing styles (BD.styles), given like ChemDraw's document settings: bond length, line widths, bond
  * spacing (a fraction of the bond length), hash spacing, margin around labels and label font, in points.
  *
  * Drawings are kept in world units in which the nominal bond length is 40 (BD.styles.BOND); get(id) returns the
@@ -36,17 +36,17 @@
       bondLengthPt: 20, lineWidthPt: 1.4, boldWidthPt: 3.6, bondSpacing: 0.2, hashSpacingPt: 3.2, marginWidthPt: 2.2,
       family: 'sans', labelSizePt: 14, captionSizePt: 14
     },
-    'bluedraft-light': {
-      id: 'bluedraft-light',
-      name: 'BlueDraft Light',
+    'bluemoldraft-light': {
+      id: 'bluemoldraft-light',
+      name: 'BlueMolDraft Light',
       description: 'The ACS proportions with coloured heteroatoms, on white',
       dark: false, canvasBg: '#ffffff', ink: '#182233', colorAtoms: true,
       bondLengthPt: 14.4, lineWidthPt: 0.7, boldWidthPt: 2.0, bondSpacing: 0.18, hashSpacingPt: 2.5, marginWidthPt: 1.6,
       family: 'sans', labelSizePt: 10, captionSizePt: 10
     },
-    'bluedraft-dark': {
-      id: 'bluedraft-dark',
-      name: 'BlueDraft Dark',
+    'bluemoldraft-dark': {
+      id: 'bluemoldraft-dark',
+      name: 'BlueMolDraft Dark',
       description: 'Light lines and coloured heteroatoms on BlueMolecule’s dark navy',
       dark: true, canvasBg: '#0c131e', ink: '#e2e8f0', colorAtoms: true,
       bondLengthPt: 14.4, lineWidthPt: 0.75, boldWidthPt: 2.0, bondSpacing: 0.18, hashSpacingPt: 2.5, marginWidthPt: 1.6,
@@ -54,11 +54,12 @@
     }
   };
   // style names of earlier versions, kept so that their documents open with the nearest style
-  const ALIASES = { rsc: 'compact', nature: 'acs-1996', 'hand-sketched': 'bluedraft-light' };
+  // earlier names of styles, still read: rsc and nature (the prototype), bluedraft-* (before the program's rename)
+  const ALIASES = { rsc: 'compact', nature: 'acs-1996', 'hand-sketched': 'bluemoldraft-light', 'bluedraft-light': 'bluemoldraft-light', 'bluedraft-dark': 'bluemoldraft-dark' };
 
-  /** The style in world units (see the top of this file). Unknown ids give BlueDraft Light. */
+  /** The style in world units (see the top of this file). Unknown ids give BlueMolDraft Light. */
   function get(id) {
-    const p = PRESETS[id] || PRESETS[ALIASES[id]] || PRESETS['bluedraft-light'];
+    const p = PRESETS[id] || PRESETS[ALIASES[id]] || PRESETS['bluemoldraft-light'];
     const f = BOND / p.bondLengthPt;   // world units per point
     return Object.assign({}, p, {
       bondLength: BOND,
@@ -79,7 +80,7 @@
   }
 
   /** The id a document should keep (old ids become current ones). */
-  const normalize = id => (PRESETS[id] ? id : ALIASES[id] || 'bluedraft-light');
+  const normalize = id => (PRESETS[id] ? id : ALIASES[id] || 'bluemoldraft-light');
 
   BD.styles = { BOND, PRESETS, get, list, normalize };
 })(typeof window !== 'undefined' ? window : globalThis);

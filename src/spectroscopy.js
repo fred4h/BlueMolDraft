@@ -1,4 +1,4 @@
-/* BlueDraft — ¹H & ¹³C NMR shift/multiplet prediction, MS isotope pattern calculator, and bond-cleavage fragmentation tool.
+/* BlueMolDraft — ¹H & ¹³C NMR shift/multiplet prediction, MS isotope pattern calculator, and bond-cleavage fragmentation tool.
  * Dual Browser + Node.js module attaching to BD.spectroscopy.
  */
 (function (root) {

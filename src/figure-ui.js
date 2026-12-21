@@ -1,4 +1,4 @@
-/* BlueDraft — dialogs for the figure objects (BD.figureUI): a point, a link and the settings of an energy profile, a
+/* BlueMolDraft — dialogs for the figure objects (BD.figureUI): a point, a link and the settings of an energy profile, a
  * new profile from a table of values, and a curve of the pen tool. Each returns a Promise of what to apply (or
  * 'delete', or null when cancelled); the editor applies it, so that undo works as for everything else. */
 (function (root) {

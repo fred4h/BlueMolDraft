@@ -1,8 +1,12 @@
-# BlueDraft developer guide
+# BlueMolDraft developer guide
 
-BlueDraft is one web page in plain JavaScript (no framework, no build step beyond inlining) and a small Tauri 2 host
+BlueMolDraft is one web page in plain JavaScript (no framework, no build step beyond inlining) and a small Tauri 2 host
 in Rust — the layout of BluePlot and BlueMolecule. Every module is an IIFE that adds itself to the global `BD` object,
 so the same files run in the page, in the single-file build, in Node.js for the tests and in the command line.
+
+Internal names keep the program's first name, BlueDraft: the `BD` namespace, the `bd_` commands of the desktop app,
+the `.bdraft` file format (its `app` field is written `BlueMolDraft`; files saying `BlueDraft` are read too), the
+`bluedraft.*` keys of the page's storage and the `BD_UPDATER_PUBKEY` build variable.
 
 ## Modules (`src/`)
 
@@ -24,7 +28,7 @@ so the same files run in the page, in the single-file build, in Node.js for the 
 | `spectroscopy.js` | `spectroscopy` | Estimated NMR shifts, isotope patterns, the fragmentation cutter |
 | `renderer3d.js` | `renderer3d` | The canvas 3D viewer |
 | `fetchdb.js` | `fetchdb` | PubChem (only when allowed) and search links |
-| `plugins.js` | `plugins` | BlueDraft's own analysis plugins; each gets only the functions its permissions name (not a sandbox: there is no loading of outside plugins) |
+| `plugins.js` | `plugins` | BlueMolDraft's own analysis plugins; each gets only the functions its permissions name (not a sandbox: there is no loading of outside plugins) |
 | `native-bridge.js` | `native` | The desktop app's commands (open, save, write, read, clipboard, log, links, updates) or the browser (BluePlot's) |
 | `ui.js` | `ui` | Dialogs in the page (`dialog`, `prompt`, `confirm`) |
 | `figure-ui.js` | `figureUI` | The dialogs of profiles (a point, a line, the settings and values, a new profile from a table) and of pen curves |
@@ -50,7 +54,7 @@ sizes in points; `styles.get(id)` returns them in world units with `ptPerUnit`, 
 bonds. Imported drawings are scaled to 40-unit bonds. A wedge (`up`) is narrow at `a1`. `titleKey` is the
 OpenChemLib id code of the structure a title was given for: when the structure changes, the title is dropped.
 
-`.bdraft` files are this document as JSON (`app: 'BlueDraft'`, `version`, `fileFormat: 1`), without undo history.
+`.bdraft` files are this document as JSON (`app: 'BlueMolDraft'`, `version`, `fileFormat: 1`), without undo history.
 
 ## The drawing (`render.js`)
 
@@ -78,7 +82,7 @@ texts, or the box the user dragged out, never smaller than the points need. Ever
 print at the style's sizes; `scale` is shown to the user in points per energy unit.
 
 In ChemDraw XML a profile is written as a `<group>` holding ChemDraw lines (`<graphic GraphicType="Line">`, dashed with
-`LineType="Dashed"`), `<curve>`s, `<arrow>`s for the axes and `<t>` texts, plus an `<objecttag Name="BlueDraft energy
+`LineType="Dashed"`), `<curve>`s, `<arrow>`s for the axes and `<t>` texts, plus an `<objecttag Name="BlueMolDraft energy
 profile">` with the profile itself (lengths in points), which the reader uses instead of the picture. Pen curves are
 `<curve>`s: `CurvePoints` holds three points per point (the incoming handle, the point, the outgoing handle; the ends'
 outer handles on the ends), and `CurveType` the bits closed 1, dashed 2, bold 4, arrow at the end 8 and at the start
@@ -111,7 +115,7 @@ text; abbreviations are written as plain labels (`NodeType="Unspecified"`) and c
 ```bash
 for t in tests/test_*.js; do node "$t"; done   # engine (names, properties, stereo, 3D), render, cdxml, profiles and curves, reactions, spectroscopy, imagex, CLI and MCP
 node tests/browser_test.js                     # the interface in Chromium (Playwright); OUT=dir for screenshots
-PAGE=file://$PWD/dist/BlueDraft.html node tests/browser_test.js   # the single-file build, opened from a file
+PAGE=file://$PWD/dist/BlueMolDraft.html node tests/browser_test.js   # the single-file build, opened from a file
 SERVE=desktop/www node tests/browser_test.js   # the desktop app's page, served as the app serves it
 node tests/browser_tauri_bridge_test.js        # the desktop side of the page with a stand-in for Tauri: documents,
                                                # dialogs, saving, the updater (every case) and the self-test script
@@ -123,7 +127,7 @@ is tested without pictures. Set `CHROME=/path/to/chrome` to run the browser test
 
 ## The desktop app
 
-`desktop/src-tauri` is BluePlot's Tauri 2 host with BlueDraft's names (see [desktop/README.md](../desktop/README.md)).
+`desktop/src-tauri` is BluePlot's Tauri 2 host with BlueMolDraft's names (see [desktop/README.md](../desktop/README.md)).
 The page talks to it through `src/native-bridge.js`; documents are passed as opaque ids, never as paths, and only files
 the user opened or saved can be read or written. `tools/build.py` writes `desktop/www/index.html` and
 `desktop/www/vendor/RDKit_minimal.wasm`, which the app loads from its own files.
@@ -131,7 +135,7 @@ the user opened or saved can be read or written. `tools/build.py` writes `deskto
 ## Versions and releases
 
 The version is written in `src/app.js`, `tools/build.py`, `package.json`, `packaging/arch/PKGBUILD`,
-`desktop/src-tauri/Cargo.toml`, `desktop/src-tauri/Cargo.lock` (the `bluedraft` entry) and
+`desktop/src-tauri/Cargo.toml`, `desktop/src-tauri/Cargo.lock` (the `bluemoldraft` entry) and
 `desktop/src-tauri/tauri.conf.json`; `tools/build.py` stops if they differ, and the release workflow refuses a tag that
 differs.
 
@@ -141,7 +145,7 @@ differs.
    of `desktop/updater-key.pub`, builds the app for Linux, Windows and macOS (the repository variable
    `RELEASE_SYSTEMS`, for example `linux`, builds fewer), signs the update packages and attaches the AppImage, the
    `.deb`, the Windows installer, the macOS `.dmg`, the update files (`latest.json`, the `.sig` signatures, the macOS
-   `.app.tar.gz`) and `BlueDraft.html`.
+   `.app.tar.gz`) and `BlueMolDraft.html`.
 4. If a release build fails, fix the workflow on `main` and run it again for the tag:
    `gh workflow run release.yml --repo fred4h/BlueMolDraft -f tag=vX.Y.Z` (add `-f systems=windows` for one system).
 
@@ -166,7 +170,7 @@ Builds without the key (pushes, the Arch package, `tools/install-linux.sh`) work
 |---|---|---|
 | `tests.yml` | every push and pull request | unit tests, the single-file build, the browser tests on the source page, the built file and the desktop page, the desktop-bridge test |
 | `desktop.yml` | pushes that touch the app; "Run workflow" | builds the desktop app (Linux; Windows or macOS on request), runs its self-test, keeps the packages as artifacts (they have no update key) |
-| `release.yml` | a published release; "Run workflow" | checks the update key, then signed builds for Linux, Windows and macOS, `latest.json` and `BlueDraft.html` attached to the release |
+| `release.yml` | a published release; "Run workflow" | checks the update key, then signed builds for Linux, Windows and macOS, `latest.json` and `BlueMolDraft.html` attached to the release |
 | `update-key.yml` | changes to `desktop/updater-key.pub`; "Run workflow" | checks that the update key in the secrets opens with its password and is the pair of `desktop/updater-key.pub` |
 
 ## Updating the chemistry libraries

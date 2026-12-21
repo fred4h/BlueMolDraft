@@ -1,8 +1,8 @@
 /* The interface in Chromium (Playwright): drawing with the mouse and keys, rings, joining molecules, labels through
- * BlueDraft's dialogs, undo and redo, copy and paste, names, the panels, exports and saving (as downloads), opening
+ * BlueMolDraft's dialogs, undo and redo, copy and paste, names, the panels, exports and saving (as downloads), opening
  * .bdraft, ChemDraw XML and SMILES files, the recovery of unsaved drawings, About and the help.
  *   node tests/browser_test.js                         (serves src/ on a local port; SERVE=desktop/www for the desktop page)
- *   PAGE=file:///…/dist/BlueDraft.html node tests/browser_test.js   (the single built file)
+ *   PAGE=file:///…/dist/BlueMolDraft.html node tests/browser_test.js   (the single built file)
  *   OUT=dir for the screenshots (default /tmp/bdui); CHROME=/path/to/chrome to use a browser of this machine */
 'use strict';
 const { chromium } = require('playwright');
@@ -63,7 +63,7 @@ function serve(dir) {
   check('the Build panel is filled at start-up (it was empty before 0.1.0)', (await page.$$('#panel .sec')).length >= 3);
   await page.waitForFunction(() => /RDKit ready/.test(document.getElementById('status-engine').textContent), null, { timeout: 30000 }).catch(() => {});
   check('RDKit loads', /RDKit ready/.test(await page.textContent('#status-engine')), await page.textContent('#status-engine'));
-  check('the window title', (await page.title()).includes('Aspirin — BlueDraft'), await page.title());
+  check('the window title', (await page.title()).includes('Aspirin — BlueMolDraft'), await page.title());
   check('OH labels drawn with their hydrogen', await ev(() => /OH|HO/.test(document.getElementById('bd-svg').textContent)));
   await shot('01-start');
 
@@ -232,7 +232,7 @@ function serve(dir) {
   check('molfile export', f.bytes.toString().includes('M  END'), f.name);
   const saved = await download(() => page.keyboard.press('Control+s'));
   const json = JSON.parse(saved.bytes.toString());
-  check('Ctrl+S saves a .bdraft', /\.bdraft$/.test(saved.name) && json.app === 'BlueDraft' && json.molecules.length === 1, saved.name);
+  check('Ctrl+S saves a .bdraft', /\.bdraft$/.test(saved.name) && json.app === 'BlueMolDraft' && json.molecules.length === 1, saved.name);
   fs.writeFileSync(path.join(OUT, 'saved.bdraft'), saved.bytes);
 
   log('opening files');
@@ -363,7 +363,7 @@ function serve(dir) {
   const svgFig = await download(() => menu('dd-file', 'act-export-svg'));
   check('profiles are exported', /TS1-Da3-nitro/.test(svgFig.bytes.toString()) && /stroke-dasharray/.test(svgFig.bytes.toString()), svgFig.name);
   const cdx = await download(() => menu('dd-file', 'act-save-cdxml'));
-  check('…and saved to ChemDraw XML with their tag', /BlueDraft energy profile/.test(cdx.bytes.toString()) && /<curve /.test(cdx.bytes.toString()));
+  check('…and saved to ChemDraw XML with their tag', /BlueMolDraft energy profile/.test(cdx.bytes.toString()) && /<curve /.test(cdx.bytes.toString()));
 
   log('the pen');
   await tool('.tool-btn[data-tool="pen"]');
@@ -392,7 +392,7 @@ function serve(dir) {
   await menu('dd-help', 'act-about');
   await page.waitForSelector('#dlg[open]', { timeout: 5000 });
   const about = await page.textContent('#dlg');
-  check('About BlueDraft (version, author, vibe-coded note)', about.includes('BlueDraft 0.1.0') && about.includes('Frederico Henrique Do. C. R. Ferreira') && /vibe-coded/.test(about));
+  check('About BlueMolDraft (version, author, vibe-coded note)', about.includes('BlueMolDraft 0.1.0') && about.includes('Frederico Henrique Do. C. R. Ferreira') && /vibe-coded/.test(about));
   check('no updater in a browser', !(await page.isVisible('#act-updates')));
   await shot('05-about');
   await page.keyboard.press('Escape');

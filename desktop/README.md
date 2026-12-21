@@ -1,7 +1,7 @@
-# BlueDraft desktop app
+# BlueMolDraft desktop app
 
-BlueDraft runs as a program of its own, built with [Tauri 2](https://tauri.app): a native window around the same page
-as `BlueDraft.html`, with its own icon, a menu entry, installers and the `.bdraft` file type. The window uses each
+BlueMolDraft runs as a program of its own, built with [Tauri 2](https://tauri.app): a native window around the same page
+as `BlueMolDraft.html`, with its own icon, a menu entry, installers and the `.bdraft` file type. The window uses each
 system's web engine: WebKitGTK on Linux, Edge WebView2 on Windows, WebKit on macOS.
 
 | Part | What it does |
@@ -10,13 +10,13 @@ system's web engine: WebKitGTK on Linux, Edge WebView2 on Windows, WebKit on mac
 | `src-tauri/src/selftest.js` | The start-up check run by the cloud builds (`--self-test=report.json aspirin.smi drawing.cdxml`) |
 | `src-tauri/tauri.conf.json` | Name, icons, installers, file types; `tauri.<os>.conf.json` adjust it per system |
 | `src-tauri/linux/` | The menu entry template, the MIME types of `.bdraft` and the chemistry formats, the package scripts |
-| `src-tauri/windows/hooks.nsh` | Windows installer: `.bdraft` opens in BlueDraft; ChemDraw XML, molfiles, SD, RXN and SMILES files get "Open with" |
+| `src-tauri/windows/hooks.nsh` | Windows installer: `.bdraft` opens in BlueMolDraft; ChemDraw XML, molfiles, SD, RXN and SMILES files get "Open with" |
 | `www/` | The page and RDKit's WebAssembly, written by `tools/build.py` (not in git) |
 
 ## Building
 
 ```bash
-python3 tools/build.py                      # dist/BlueDraft.html, desktop/www/ and the icons
+python3 tools/build.py                      # dist/BlueMolDraft.html, desktop/www/ and the icons
 cd desktop && npx @tauri-apps/cli@2 build   # installers in src-tauri/target/release/bundle/
 ```
 
@@ -25,7 +25,7 @@ You need Rust, Node.js and, on Linux, the WebKitGTK 4.1 development files (Arch:
 
 ```bash
 cd desktop/src-tauri && cargo build --release --locked --features custom-protocol
-./target/release/bluedraft
+./target/release/bluemoldraft
 ```
 
 (`packaging/arch/PKGBUILD` and `tools/install-linux.sh` do this.) The self-test opens the files it is given, exports
@@ -33,7 +33,7 @@ the drawing as SVG, PDF and PNG, computes an InChIKey with RDKit's WebAssembly a
 host and writes `report.json` and `report.png`:
 
 ```bash
-src-tauri/target/release/bluedraft --self-test=$PWD/report.json ../tests/fixtures/chemdraw-sample.cdxml
+src-tauri/target/release/bluemoldraft --self-test=$PWD/report.json ../tests/fixtures/chemdraw-sample.cdxml
 ```
 
 ## Updates

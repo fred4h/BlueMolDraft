@@ -1,4 +1,4 @@
-/* BlueDraft — opt-in PubChem / Reaxys database lookup (strictly off until user allows, matching BlueMolecule).
+/* BlueMolDraft — opt-in PubChem / Reaxys database lookup (strictly off until user allows, matching BlueMolecule).
  * Dual Browser + Node.js module attaching to BD.fetchdb.
  */
 (function (root) {

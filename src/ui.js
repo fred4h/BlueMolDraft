@@ -1,4 +1,4 @@
-/* BlueDraft — dialogs (BD.ui): dialog, prompt and confirm drawn in the page, so they look and work the same in a
+/* BlueMolDraft — dialogs (BD.ui): dialog, prompt and confirm drawn in the page, so they look and work the same in a
  * browser and in each system's web engine (window.prompt is missing from some desktop web views).
  *   dialog({title, body, buttons: [{label, value, primary}], wide, focus}) → Promise of the value of the button
  *     pressed (null when closed with Esc or ×);

@@ -1,4 +1,4 @@
-/* BlueDraft desktop self-test (bluedraft --self-test=report.json [files…]), run by the cloud builds on each system.
+/* BlueMolDraft desktop self-test (bluemoldraft --self-test=report.json [files…]), run by the cloud builds on each system.
  * It checks what the desktop engine must do: the page starts, the files named on the command line arrive through the
  * native bridge and open as drawings, the drawing is exported as SVG, PDF and a picture (canvas), RDKit's WebAssembly
  * loads from the app's own files (InChIKey), MMFF94 runs, and a save goes through the host. The host writes the report

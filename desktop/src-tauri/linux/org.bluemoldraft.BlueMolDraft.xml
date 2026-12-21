@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <mime-info xmlns="http://www.freedesktop.org/standards/shared-mime-info">
-  <mime-type type="application/x-bluedraft">
-    <comment>BlueDraft document</comment>
+  <mime-type type="application/x-bluemoldraft">
+    <comment>BlueMolDraft document</comment>
     <glob pattern="*.bdraft"/>
     <sub-class-of type="application/json"/>
   </mime-type>

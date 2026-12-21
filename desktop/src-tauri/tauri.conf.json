@@ -1,9 +1,9 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "BlueDraft",
-  "mainBinaryName": "bluedraft",
+  "productName": "BlueMolDraft",
+  "mainBinaryName": "bluemoldraft",
   "version": "0.1.0",
-  "identifier": "org.bluedraft.BlueDraft",
+  "identifier": "org.bluemoldraft.BlueMolDraft",
   "build": {
     "frontendDist": "../www"
   },
@@ -28,11 +28,11 @@
     "copyright": "Copyright (c) 2026 Frederico Henrique Do. C. R. Ferreira. MIT License.",
     "category": "Education",
     "shortDescription": "Chemical structure drawing, reactions, properties and spectra",
-    "longDescription": "BlueDraft draws chemical structures and reaction schemes for publications, in the spirit of ChemDraw and ChemSketch: bonds, rings, stereo bonds, abbreviations, arrows and text, with properties, names, stoichiometry, predicted NMR and MS isotope patterns, 3D models, and ChemDraw XML, molfile, SDF, RXN, SVG, PDF and PNG files. A vibe-coded project: its code was written by AI assistants from its author's instructions.",
+    "longDescription": "BlueMolDraft draws chemical structures and reaction schemes for publications, in the spirit of ChemDraw and ChemSketch: bonds, rings, stereo bonds, abbreviations, arrows and text, with properties, names, stoichiometry, predicted NMR and MS isotope patterns, 3D models, and ChemDraw XML, molfile, SDF, RXN, SVG, PDF and PNG files. A vibe-coded project: its code was written by AI assistants from its author's instructions.",
     "license": "MIT",
     "createUpdaterArtifacts": false,
     "fileAssociations": [
-      { "ext": ["bdraft"], "name": "BlueDraft document", "mimeType": "application/x-bluedraft", "role": "Editor", "rank": "Owner" },
+      { "ext": ["bdraft"], "name": "BlueMolDraft document", "mimeType": "application/x-bluemoldraft", "role": "Editor", "rank": "Owner" },
       { "ext": ["cdxml"], "name": "ChemDraw XML document", "mimeType": "chemical/x-cdxml", "role": "Editor", "rank": "Alternate" },
       { "ext": ["mol"], "name": "MDL molfile", "mimeType": "chemical/x-mdl-molfile", "role": "Editor", "rank": "Alternate" },
       { "ext": ["sdf", "sd"], "name": "MDL SD file", "mimeType": "chemical/x-mdl-sdfile", "role": "Viewer", "rank": "Alternate" },
@@ -42,11 +42,11 @@
     "linux": {
       "deb": {
         "files": {
-          "/usr/share/mime/packages/org.bluedraft.BlueDraft.xml": "linux/org.bluedraft.BlueDraft.xml"
+          "/usr/share/mime/packages/org.bluemoldraft.BlueMolDraft.xml": "linux/org.bluemoldraft.BlueMolDraft.xml"
         },
         "postInstallScript": "linux/postinst.sh",
         "postRemoveScript": "linux/postrm.sh",
-        "desktopTemplate": "linux/bluedraft.desktop"
+        "desktopTemplate": "linux/bluemoldraft.desktop"
       }
     },
     "macOS": {
