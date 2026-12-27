@@ -182,6 +182,7 @@
     scheduleAutosave();
   }
   function updateTitle() {
+    BD.native.setUnsaved(state.docs.some(x => x.dirty));
     const d = activeDoc();
     const t = d ? (d.dirty ? '• ' : '') + (d.title || 'Untitled') : '';
     if (typeof document !== 'undefined') document.title = (t ? t + ' — ' : '') + 'BlueMolDraft';
@@ -1928,6 +1929,7 @@
     // one-off work that would otherwise land on the first stroke
     const idle = window.requestIdleCallback || (f => setTimeout(f, 1500));
     idle(() => BD.engine.warmUp(), { timeout: 4000 });
+    BD.native.onCloseRequest(confirmDiscard);
     if (!T.selfTest) setTimeout(offerRecovery, 600);
     if (BD.native.updates && BD.native.updates.supported && updatesAuto() && !T.selfTest) setTimeout(() => checkUpdates(false), 8000);
   }
