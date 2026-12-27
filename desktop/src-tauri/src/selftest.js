@@ -54,6 +54,19 @@
     const saved = await BD.native.save('self-test.bdraft', new TextEncoder().encode(BD.cdxml.toBDraftJSON(d)));
     rep.checks.save = !!(saved && saved.ok);
     if (saved && saved.fileId) rep.checks.write = !!(await BD.native.write(saved.fileId, new TextEncoder().encode('overwritten'))).ok;
+    // the window's close button with unsaved work: the page asks, and the window stays when the answer is Cancel
+    let asked = false;
+    await window.__TAURI__.event.listen('bd-close', () => { asked = true; });
+    d.dirty = true;
+    BD.native.setUnsaved(true);
+    await new Promise(r => setTimeout(r, 300));
+    await invoke('bd_self_test_close');
+    const box = await wait(() => { const q = document.querySelector('dialog[open]'); return q && /not saved/i.test(q.textContent) && q; }, 8000, 'the question about unsaved work').catch(() => null);
+    rep.checks.closeAsks = asked && !!box;
+    const cancel = box && Array.from(box.querySelectorAll('button')).find(b => /^cancel$/i.test(b.textContent.trim()));
+    if (cancel) cancel.click();
+    await new Promise(r => setTimeout(r, 500));
+    rep.checks.closeCancelled = !!cancel && !document.querySelector('dialog[open]');
     rep.seconds = +((performance.now() - t0) / 1000).toFixed(2);
     rep.ok = Object.values(rep.checks).every(Boolean) && rep.errors.length === 0;
     await invoke('bd_self_test_done', { report: rep, image: b64(png) });

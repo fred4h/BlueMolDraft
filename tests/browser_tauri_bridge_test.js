@@ -29,8 +29,9 @@ function mockTauri(files, opts) {
     const store = {}; let next = 0;
     const doc = f => { const id = 'f' + (++next); store[id] = bytes(f.b64); return { name: f.name, size: store[id].length, fileId: id }; };
     const listeners = {};
+    const emit = (name, payload) => (listeners[name] || []).slice().forEach(cb => cb({ payload }));
     window.__calls = [];
-    window.__tauriMock = { later: f => listeners['bd-open'] && listeners['bd-open']({ payload: doc(f) }) };
+    window.__tauriMock = { later: f => emit('bd-open', doc(f)), close: () => { if (window.__unsaved) emit('bd-close', null); else window.__quit = true; } };
     window.BD_TAURI = Object.freeze({ version: '0.1.0', os: opts.os || 'linux', appImage: opts.appImage !== false, memTotal: 16e9, memAvailable: 8e9,
       updates: !!opts.updates, selfTest: !!opts.selfTest, selfTestFiles: files.map(f => f.name) });
     window.__TAURI__ = {
@@ -46,13 +47,17 @@ function mockTauri(files, opts) {
           case 'bd_log': return null;
           case 'bd_open_url': window.__opened = args.url; return null;
           case 'bd_info': return { version: '0.1.0', os: opts.os || 'linux', memTotal: 16e9, memAvailable: 8e9, updates: !!opts.updates };
+          case 'bd_unsaved': window.__unsaved = args.unsaved; return null;
+          case 'bd_close_heard': return null;
+          case 'bd_quit': window.__quit = true; return null;
+          case 'bd_self_test_close': window.__tauriMock.close(); return null;
           case 'bd_update_check': if (opts.checkThrows) throw opts.checkThrows; return opts.update || { supported: true, available: false, current: '0.1.0' };
           case 'bd_update_install': if (opts.installThrows) throw opts.installThrows; window.__installed = true; return null;
           case 'bd_self_test_done': window.__report = args; return null;
           default: throw 'unknown command ' + cmd;
         }
       } },
-      event: { listen: async (name, cb) => { listeners[name] = cb; return () => {}; } }
+      event: { listen: async (name, cb) => { (listeners[name] = listeners[name] || []).push(cb); return () => { listeners[name] = listeners[name].filter(f => f !== cb); }; } }
     };
   })();`;
 }
@@ -259,6 +264,42 @@ function mockTauri(files, opts) {
     await p.waitForFunction(() => window.BD && BD.app && BD.app.activeDoc());
     check('no Check for updates in a browser', (await p.evaluate(() => BD.native.kind === 'browser' && BD.native.updates === null && document.getElementById('act-updates').style.display === 'none')));
     await ctx.close();
+  }
+
+  log('closing the window with unsaved work');
+  {
+    const p = await open(mockTauri([]));
+    const close = async () => { await p.evaluate(() => window.__tauriMock.close()); await sleep(200); };
+    const quit = () => p.evaluate(() => !!window.__quit);
+    check('nothing unsaved: the app is not told otherwise', !(await p.evaluate(() => window.__unsaved)));
+    await p.evaluate(() => { BD.app.insertText('CCO'); });
+    await sleep(100);
+    check('a change is reported as unsaved work', (await p.evaluate(() => window.__unsaved)) === true);
+    await close();
+    await waitDlg(p, /Unsaved drawings/).catch(() => {});
+    check('the close button asks about unsaved work', /not saved/.test(await dlgText(p).catch(() => '')) && !(await quit()));
+    check('the app hears that the page asks', await p.evaluate(() => window.__calls.some(c => c[0] === 'bd_close_heard')));
+    await close();
+    check('a second click does not ask twice', (await p.$$('dialog[open]')).length === 1 && (await dlgButtons(p)).length === 3);
+    await clickDlg(p, 'Cancel');
+    check('Cancel keeps the window', !(await quit()) && !(await p.$('dialog[open]')));
+    await close();
+    await clickDlg(p, 'Save first');
+    await sleep(300);
+    check('Save first saves, then the program closes', (await quit()) && !!(await p.evaluate(() => window.__saved)));
+    await p.context().close();
+    const q = await open(mockTauri([]));
+    await q.evaluate(() => { BD.app.insertText('CCO'); });
+    await sleep(1800);
+    check('a recovery copy is kept meanwhile', await q.evaluate(() => !!localStorage.getItem('bluedraft.autosave')));
+    await q.evaluate(() => window.__tauriMock.close());
+    await sleep(200);
+    await clickDlg(q, 'Discard the changes');
+    await sleep(200);
+    check('Discard closes the program', await q.evaluate(() => !!window.__quit));
+    await sleep(1500);
+    check('and leaves no recovery copy of what was discarded', !(await q.evaluate(() => localStorage.getItem('bluedraft.autosave'))));
+    await q.context().close();
   }
 
   log('the self-test script of the cloud builds');
