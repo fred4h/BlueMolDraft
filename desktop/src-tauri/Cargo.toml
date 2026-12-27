@@ -1,6 +1,6 @@
 [package]
 name = "bluemoldraft"
-version = "0.1.0"
+version = "0.2.0"
 description = "BlueMolDraft: chemical structure drawing, reactions, properties and spectra"
 authors = ["Frederico Henrique Do. C. R. Ferreira"]
 license = "MIT"

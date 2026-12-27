@@ -3,7 +3,7 @@
  * Talks to whatever hosts the page:
  *   'tauri-app' — the desktop app (desktop/src-tauri, Tauri 2; window.__TAURI__ and window.BD_TAURI). Requests are
  *                 Tauri commands: bd_ready, bd_read, bd_open_dialog, bd_save, bd_write, bd_copy, bd_log, bd_open_url,
- *                 bd_update_check, bd_update_install. Documents from the command line, "Open with" and a second launch
+ *                 bd_update_check, bd_update_install, bd_send_link (a Blue link opened in BlueMolecule or BlueMolPlot). Documents from the command line, "Open with" and a second launch
  *                 come from bd_ready and "bd-open" events as {name, size, fileId}, read with bd_read;
  *   'browser'   — a plain browser: save/copy report "not handled" (null) so the page uses its own paths.
  */
@@ -118,6 +118,9 @@
     install: () => invoke('bd_update_install')
   }) : null;
   const openUrl = url => (kind === 'tauri-app' ? invoke('bd_open_url', { url }) : Promise.resolve(G.open(url, '_blank', 'noopener')));
-  BD.native = { kind, save, write, copyText, log, onOpenFile, openUrl, openDialog: kind === 'tauri-app' ? openDialog : null, updates, info: () => (kind === 'tauri-app' ? invoke('bd_info') : Promise.resolve(null)) };
+  /** A Blue link (src/blue-link.js) handed to another Blue app: {ok, path, how, error}; null in a browser (the page
+   *  then saves the link instead). */
+  const sendLink = kind === 'tauri-app' ? (target, name, text) => invoke('bd_send_link', { target: String(target), name: String(name || 'blue-link'), data: String(text) }) : null;
+  BD.native = { kind, save, write, copyText, log, onOpenFile, openUrl, openDialog: kind === 'tauri-app' ? openDialog : null, updates, sendLink, info: () => (kind === 'tauri-app' ? invoke('bd_info') : Promise.resolve(null)) };
   if (kind === 'tauri-app') tauriStart();
 })(typeof window !== 'undefined' ? (window.BD = window.BD || {}) : (globalThis.BD = globalThis.BD || {}));

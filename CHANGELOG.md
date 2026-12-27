@@ -1,5 +1,20 @@
 # Changes
 
+## 0.2.0 — 2026-12-27
+
+- **The Blue link** with BlueMolecule and BlueMolPlot ([docs/blue-link.md](docs/blue-link.md)):
+  - **File › Open in BlueMolecule (3D)** sends the selected molecule, or every molecule of the drawing, to
+    BlueMolecule, which builds it in 3D;
+  - **→ BlueMolPlot** above the spectra sends the predicted ¹H or ¹³C NMR spectrum (curve, signals with their
+    integrations and assignments, the ppm axis from high to low) or the MS isotope pattern to BlueMolPlot, as a
+    worksheet and its graph;
+  - structures from BlueMolecule (**Export › Send to BlueMolDraft** there) open here as drawings, laid out from their
+    SMILES.
+
+  The desktop app starts the other app with the link (or uses the one already open), registers the link files
+  (`.bdraftlink`) and records where it is installed so that the others can start it. In a browser, the link is
+  downloaded, to be opened in the other app.
+
 ## 0.1.0 — 2026-12-21
 
 The program is called **BlueMolDraft** (BlueDraft until December 2026); its repository is fred4h/BlueMolDraft.

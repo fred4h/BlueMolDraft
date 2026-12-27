@@ -5,6 +5,11 @@
     <glob pattern="*.bdraft"/>
     <sub-class-of type="application/json"/>
   </mime-type>
+  <mime-type type="application/x-bluemoldraft-link">
+    <comment>Blue link for BlueMolDraft (sent by BlueMolecule)</comment>
+    <glob pattern="*.bdraftlink"/>
+    <sub-class-of type="application/json"/>
+  </mime-type>
   <mime-type type="chemical/x-cdxml">
     <comment>ChemDraw XML document</comment>
     <glob pattern="*.cdxml"/>

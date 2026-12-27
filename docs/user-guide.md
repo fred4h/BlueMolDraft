@@ -159,6 +159,24 @@ holds things BlueMolDraft does not read yet (brackets, shapes), the message afte
 Unsaved drawings are kept in the background: if BlueMolDraft closes unexpectedly, it offers to recover them at the next
 start.
 
+## With BlueMolecule and BlueMolPlot
+
+- **File › Open in BlueMolecule (3D)** sends the selected molecule (or every molecule of the drawing, up to 20) to
+  [BlueMolecule](https://github.com/fred4h/BlueMolecule), which builds it in 3D from its SMILES: for a calculation input,
+  a conformer, a look at its shape.
+- **→ BlueMolPlot**, above the spectra, sends the one on show to [BlueMolPlot](https://github.com/fred4h/BlueMolPlot):
+  - the ¹H NMR spectrum, as the simulated curve plus the signals with their integrations and assignments;
+  - the ¹³C NMR spectrum;
+  - the MS isotope pattern, as sticks of m/z.
+
+  It opens as a worksheet and its graph, with the ppm axis from high to low.
+- Structures that BlueMolecule sends (its **Export › Send to BlueMolDraft**) open here as drawings, laid out from
+  their SMILES.
+
+In the desktop apps, the other app starts by itself (or the one already open is used). Start each app once after
+installing it, so that the others can find it. In a browser the link is downloaded instead: open it in the other app
+with File › Open. See [the Blue link](blue-link.md).
+
 ## Updates
 
 Help › Check for updates… asks GitHub for the latest release; a new version is installed only when its signature

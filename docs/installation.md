@@ -25,8 +25,8 @@ you don't need to download them.
 ### The AppImage (any distribution, Arch included)
 
 ```bash
-chmod +x BlueMolDraft_0.1.0_amd64.AppImage
-./BlueMolDraft_0.1.0_amd64.AppImage scheme.cdxml
+chmod +x BlueMolDraft_0.2.0_amd64.AppImage
+./BlueMolDraft_0.2.0_amd64.AppImage scheme.cdxml
 ```
 
 It brings its own libraries and needs nothing installed. Gear Lever or AppImageLauncher add it to the applications
@@ -39,7 +39,7 @@ If it does not start and mentions FUSE, install `fuse2` (`sudo pacman -S fuse2` 
 ### The .deb package (Ubuntu, Kubuntu, Debian…)
 
 ```bash
-sudo apt install ./BlueMolDraft_0.1.0_amd64.deb
+sudo apt install ./BlueMolDraft_0.2.0_amd64.deb
 ```
 
 This installs the `bluemoldraft` command, a menu entry, the `.bdraft` file type, and **Open with → BlueMolDraft** for

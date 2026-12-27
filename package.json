@@ -1,6 +1,6 @@
 {
   "name": "bluemoldraft",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "description": "BlueMolDraft: chemical structure drawing, reactions, properties and spectra",
   "license": "MIT",
@@ -12,7 +12,7 @@
   "scripts": {
     "build": "python3 tools/build.py",
     "test": "for t in tests/test_*.js; do node \"$t\" || exit 1; done",
-    "test:browser": "node tests/browser_test.js && SERVE=desktop/www node tests/browser_test.js && node tests/browser_tauri_bridge_test.js",
+    "test:browser": "node tests/browser_test.js && SERVE=desktop/www node tests/browser_test.js && node tests/browser_tauri_bridge_test.js && node tests/browser_bluelink.js",
     "desktop": "python3 tools/build.py && cd desktop && npx @tauri-apps/cli@2 build",
     "vendor": "python3 tools/vendor_setup.py"
   },

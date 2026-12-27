@@ -5,7 +5,7 @@
 (function (root) {
   'use strict';
   const BD = root.BD = root.BD || {};
-  const VERSION = '0.1.0';
+  const VERSION = '0.2.0';
   BD.version = VERSION;
   const $ = (s, r) => (r || document).querySelector(s);
   const $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
@@ -1297,6 +1297,7 @@
   function importAnyText(txt, filename, fileId) {
     const s = String(txt || '').replace(/^\uFEFF/, '').trim();
     if (!s) throw new Error('The file is empty');
+    if (root.BlueLink && root.BlueLink.isLink(filename, s)) return openLink(s, filename);
     // a drawing that was never changed (the welcome aspirin) gives way to the first file opened
     const fresh = state.docs.length === 1 && !activeDoc().dirty && !activeDoc().fileName;
     const replaceFresh = () => { if (fresh && state.docs.length > 1) { const old = state.docs.shift(); if (state.activeDocId === old.id) state.activeDocId = state.docs[0].id; renderDocList(); } };
@@ -1397,6 +1398,84 @@
     if (nm.length) mol.title = nm.join(' ');
     return place(mol, 'the SMILES');
   }
+  // ---------------- the Blue suite: links with BlueMolecule and BlueMolPlot (src/blue-link.js, docs/blue-link.md) ----------------
+  /** A link from another Blue app: each molecule a drawing of its own, laid out from its SMILES (a 3D structure seen
+   *  flat is no drawing), else from its molfile; tables are for BlueMolPlot. */
+  function openLink(text, filename) {
+    const L = root.BlueLink, link = L.parse(text), from = link.from.app || 'another app';
+    let doc = null, n = 0;
+    const skipped = link.warnings.slice();
+    for (const it of link.items) {
+      if (it.type !== 'molecule') { skipped.push('the table “' + it.name + '” is for BlueMolPlot'); continue; }
+      let mol = null;
+      try { if (it.smiles) mol = BD.engine.parseSmiles(it.smiles); } catch (e) { mol = null; }
+      if (!mol && it.format === 'mol' && it.data) mol = BD.engine.parseMol(it.data);
+      if (!mol) { skipped.push('“' + it.name + '” could not be drawn' + (it.format && it.format !== 'mol' ? ' (a ' + it.format + ' structure without SMILES)' : '')); continue; }
+      if (!mol.title && it.name) mol.title = it.name;
+      doc = createDoc(it.name || stripExt(filename) || 'From ' + from, mol);
+      doc.fileName = null;
+      n++;
+    }
+    if (!n) throw new Error('nothing here for BlueMolDraft' + (skipped.length ? ' (' + skipped.join('; ') + ')' : ''));
+    updateTitle();
+    onDocChanged({ immediate: true });
+    editor.fitView();
+    toast(n + ' structure' + (n > 1 ? 's' : '') + ' from ' + from + (skipped.length ? ' (' + skipped.join('; ') + ')' : ''), !!skipped.length && n === 0);
+    return doc;
+  }
+  /** Hands a link to another Blue app: the desktop app starts that app with it; in a browser it is saved, to be
+   *  opened there with File → Open. */
+  async function sendLink(link) {
+    const L = root.BlueLink, target = L.APPS[link.to].name, text = L.stringify(link), file = L.fileName(link);
+    let r = null;
+    try { r = BD.native.sendLink ? await BD.native.sendLink(link.to, file, text) : null; } catch (e) { r = { ok: false, error: e.message || String(e) }; }
+    if (r && r.ok) { toast('Sent to ' + target); return r; }
+    if (r) { toast(r.error || (target + ' could not be started.'), true); return r; }
+    await saveFile(file, text);
+    toast('Saved ' + file + ': open it in ' + target + ' (File → Open).');
+    return null;
+  }
+  /** The selected molecule (or every molecule of the drawing, up to 20) to BlueMolecule, which builds it in 3D. */
+  async function sendTo3D() {
+    const L = root.BlueLink, doc = activeDoc();
+    if (!doc || !doc.molecules.length) { toast('Draw a structure first.', true); return null; }
+    const chosen = state.selectedMolId && doc.molecules.length > 1 ? [selectedMol()] : doc.molecules.slice(0, 20);
+    const items = [];
+    chosen.forEach((m, k) => {
+      let smiles = '', molfile = '';
+      try { smiles = BD.engine.toSmiles(m); } catch (e) { smiles = ''; }
+      try { molfile = BD.engine.toMol(m); } catch (e) { molfile = ''; }
+      if (smiles || molfile) items.push(L.molecule((m.title || baseName(doc)) + (chosen.length > 1 && !m.title ? '_' + (k + 1) : ''), { smiles, format: molfile ? 'mol' : '', data: molfile }));
+    });
+    if (!items.length) { toast('These structures cannot be written as SMILES or molfiles.', true); return null; }
+    return sendLink(L.make({ app: 'BlueMolDraft', version: VERSION }, 'bluemolecule', baseName(doc), items));
+  }
+  /** The spectrum on show (predicted ¹H or ¹³C NMR, or the MS isotope pattern) to BlueMolPlot: its curve and peaks as
+   *  a worksheet, and the graph (the ppm axis from high to low, as here). */
+  async function sendSpectrum() {
+    const L = root.BlueLink, doc = activeDoc(), name = baseName(doc), mode = state.plotMode;
+    let item;
+    if (mode === 'ms') {
+      const peaks = state.isoPattern || [];
+      if (!peaks.length) { toast('Draw a structure to see its isotope pattern first.', true); return null; }
+      item = L.table('MS ' + (state.adduct || ''), [{ name: 'm/z', role: 'X', values: peaks.map(p => p.mz) }, { name: 'Relative intensity', units: '%', role: 'Y', values: peaks.map(p => p.intensity) }],
+        { title: 'Isotope pattern of ' + name + (state.adduct ? ' ' + state.adduct : ''), series: [{ x: 0, y: 1, name: 'Relative intensity', type: 'stem' }], x: { title: 'm/z' }, y: { title: 'Relative intensity (%)' } },
+        'Calculated by BlueMolDraft ' + VERSION);
+    } else {
+      const nmr = state.nmr, h1 = mode !== 'c13';
+      if (!nmr) { toast('Draw a structure (and simulate) to predict its NMR spectrum first.', true); return null; }
+      const curve = h1 ? nmr.protonCurve : nmr.carbonCurve, peaks = h1 ? nmr.proton : nmr.carbon, nuc = h1 ? '¹H' : '¹³C';
+      item = L.table(nuc + ' NMR', [
+        { name: 'δ ' + nuc, units: 'ppm', role: 'X', values: curve.xs }, { name: 'Intensity', role: 'Y', values: curve.ys },
+        { name: 'δ ' + nuc, units: 'ppm', role: 'X', values: peaks.map(p => p.shift) }, { name: h1 ? 'Integration' : 'Peaks', role: 'Y', values: peaks.map(p => (h1 ? p.integration || 1 : 1)) },
+        { name: 'Assignment', role: 'label', values: peaks.map(p => [p.label, p.environment].filter(Boolean).join(' · ')) }],
+      { title: 'Predicted ' + nuc + ' NMR of ' + name, series: [{ x: 0, y: 1, name: 'Simulated', type: 'line' }, { x: 2, y: 3, name: h1 ? 'Signals (integration)' : 'Signals', type: 'stem', axis: h1 ? 'y2' : undefined }],
+        x: { title: 'δ(' + nuc + ') (ppm)', reverse: true }, y: { title: 'Intensity' }, y2: h1 ? { title: 'Integration' } : undefined },
+      'Predicted by BlueMolDraft ' + VERSION + ' from simple increment rules: an estimate, not a calculation');
+    }
+    return sendLink(L.make({ app: 'BlueMolDraft', version: VERSION }, 'bluemolplot', (mode === 'ms' ? 'Isotope pattern' : mode === 'c13' ? '13C NMR' : '1H NMR') + ' of ' + name, [item]));
+  }
+
   /** Pasted text joins the current drawing. */
   function insertText(txt) {
     importAnyText.inserting = true;
@@ -1650,6 +1729,8 @@
       if (!rxn.reactants.length || !rxn.products.length) { toast('A reaction needs molecules on both sides of an arrow', true); return; }
       saveFile(baseName(d) + '.rxn', BD.cdxml.toRXN(rxn.reactants, rxn.products));
     };
+    $('#act-send-bluemolecule').onclick = () => sendTo3D();
+    $('#act-send-spectrum').onclick = () => sendSpectrum();
     $('#act-save-smi').onclick = () => { const d = activeDoc(); if (!d.molecules.length) { toast('The drawing has no molecules', true); return; } saveFile(baseName(d) + '.smi', d.molecules.map(m => BD.engine.toSmiles(m) + (m.title ? ' ' + m.title.replace(/\s+/g, '_') : '')).join('\n') + '\n'); };
     $('#act-export-svg').onclick = () => exportFigure('svg');
     $('#act-export-pdf').onclick = () => exportFigure('pdf');
@@ -1937,5 +2018,5 @@
   }
   /** After a script changed the document directly: chemistry, panels, title and view brought up to date. */
   function refresh() { syncToolbarToDoc(); onDocChanged({ immediate: true }); updateTitle(); renderPanel(); if (editor) editor.fitView(); }
-  BD.app = { state, version: VERSION, activeDoc, selectedMol, importAnyText, insertText, saveDoc, openFiles, exportFigure, checkUpdates, about, refresh, get editor() { return editor; } };
+  BD.app = { state, version: VERSION, activeDoc, selectedMol, importAnyText, insertText, saveDoc, openFiles, exportFigure, checkUpdates, about, refresh, sendTo3D, sendSpectrum, get editor() { return editor; } };
 })(typeof window !== 'undefined' ? window : globalThis);

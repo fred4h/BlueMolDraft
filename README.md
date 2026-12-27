@@ -56,6 +56,11 @@ BlueDraft until December 2026; drawings saved then open as they are.)
 - Figures as SVG, PDF and EPS (vector, text stays text) and PNG, TIFF and JPEG at any resolution, with a transparent
   background if wanted; sizes follow the style.
 
+**With BlueMolecule and BlueMolPlot**: **File › Open in BlueMolecule (3D)** builds the drawing in 3D in
+[BlueMolecule](https://github.com/fred4h/BlueMolecule); **→ BlueMolPlot** above the spectra sends them to
+[BlueMolPlot](https://github.com/fred4h/BlueMolPlot) as a worksheet and a graph; structures sent from BlueMolecule open
+here as drawings. See [the Blue link](docs/blue-link.md).
+
 **For scripts and AI assistants**: a command line (`node cli/bluemoldraft_cli.js`) and an MCP server
 (`node cli/bluemoldraft_mcp.js`) with the same chemistry and drawing, energy profiles from tables included, and an
 agent skill (`skills/bluemoldraft/SKILL.md`).
