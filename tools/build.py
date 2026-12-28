@@ -24,7 +24,7 @@ ROOT = Path(__file__).resolve().parent.parent
 SRC, DIST, DESKTOP = ROOT / 'src', ROOT / 'dist', ROOT / 'desktop'
 ICONS = ROOT / 'native' / 'icons'
 WASM = SRC / 'vendor' / 'RDKit_minimal.wasm'
-VERSION = '0.1.0'
+VERSION = '0.2.0'
 
 
 def check_versions():

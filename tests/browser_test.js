@@ -460,7 +460,7 @@ function serve(dir) {
   await menu('dd-help', 'act-about');
   await page.waitForSelector('#dlg[open]', { timeout: 5000 });
   const about = await page.textContent('#dlg');
-  check('About BlueMolDraft (version, author, vibe-coded note)', about.includes('BlueMolDraft 0.1.0') && about.includes('Frederico Henrique Do. C. R. Ferreira') && /vibe-coded/.test(about));
+  check('About BlueMolDraft (version, author, vibe-coded note)', about.includes('BlueMolDraft ' + require('../package.json').version) && about.includes('Frederico Henrique Do. C. R. Ferreira') && /vibe-coded/.test(about));
   check('no updater in a browser', !(await page.isVisible('#act-updates')));
   await shot('05-about');
   await page.keyboard.press('Escape');

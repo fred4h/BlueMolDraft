@@ -43,6 +43,8 @@
           <button id="act-save-sdf">SD file of all molecules (.sdf)</button>
           <button id="act-save-rxn">Reaction file (.rxn)</button>
           <button id="act-save-smi">SMILES (.smi)</button>
+          <div class="menu-label">The Blue suite</div>
+          <button id="act-send-bluemolecule" title="The selected molecule, or every molecule of the drawing, built in 3D in BlueMolecule">Open in BlueMolecule (3D)</button>
           <div class="menu-label">Export a figure</div>
           <button id="act-export-svg">SVG (vector)</button>
           <button id="act-export-pdf">PDF (vector)</button>
@@ -211,6 +213,7 @@
             <input type="checkbox" id="chk-auto-spectra" checked> Auto (1.4s)
           </label>
           <button class="btn sm accent" id="btn-sim-spectra-head">Simulate Now</button>
+          <button class="btn sm" id="act-send-spectrum" title="Send this spectrum to BlueMolPlot: its data as a worksheet and the graph">→ BlueMolPlot</button>
           <span class="muted" id="plot-summary" style="font-size:11.5px; color:var(--muted);"></span>
           <div class="spacer"></div>
           <button class="btn sm" id="act-toggle-plot">Collapse</button>
@@ -281,6 +284,7 @@
 <script src="renderer3d.js"></script>
 <script src="fetchdb.js"></script>
 <script src="plugins.js"></script>
+<script src="blue-link.js"></script>
 <script src="native-bridge.js"></script>
 <script src="ui.js"></script>
 <script src="figure-ui.js"></script>

@@ -31,6 +31,7 @@ the `.bdraft` file format (its `app` field is written `BlueMolDraft`; files sayi
 | `renderer3d.js` | `renderer3d` | The canvas 3D viewer |
 | `fetchdb.js` | `fetchdb` | PubChem (only when allowed) and search links |
 | `plugins.js` | `plugins` | BlueMolDraft's own analysis plugins; each gets only the functions its permissions name (not a sandbox: there is no loading of outside plugins) |
+| `blue-link.js` | `BlueLink` (global) | The Blue link: the exchange format of BlueMolecule, BlueMolPlot and BlueMolDraft (the same file in the three repositories; [blue-link.md](blue-link.md)). `app.js` opens `.bdraftlink` files and sends links (Open in BlueMolecule, → BlueMolPlot); the desktop host (`desktop/src-tauri/src/bluelink.rs`, also shared) starts the other app and registers this one in `blue-suite/apps.json` |
 | `native-bridge.js` | `native` | The desktop app's commands (open, save, write, read, clipboard, log, links, updates) or the browser (BluePlot's) |
 | `ui.js` | `ui` | Dialogs in the page (`dialog`, `prompt`, `confirm`) |
 | `figure-ui.js` | `figureUI` | The dialogs of a profile's point and line, and of pen curves |

@@ -10,8 +10,11 @@
 //   bd_open_url       web links in the default browser, not in this window
 //   bd_info           version, system and memory
 //   bd_update_check, bd_update_install   the built-in updater (signed with BlueMolDraft's own key)
+//   bd_send_link      "Open in BlueMolecule", "→ BlueMolPlot": a Blue link opened in that app (bluelink.rs)
 //   bd_self_test_done the report of `--self-test=report.json` (used by the cloud builds)
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
+
+mod bluelink;
 
 use base64::{engine::general_purpose::STANDARD as B64, Engine as _};
 use serde::Serialize;
@@ -301,6 +304,11 @@ fn bd_open_url(app: AppHandle, url: String) -> Result<(), String> {
 }
 
 #[tauri::command]
+async fn bd_send_link(app: AppHandle, target: String, name: String, data: String) -> Result<bluelink::LinkReply, String> {
+    Ok(bluelink::send(&app, "bluemoldraft", &target, &name, &data))
+}
+
+#[tauri::command]
 fn bd_self_test_done(app: AppHandle, test: State<'_, SelfTest>, report: Value, image: Option<String>) {
     let Some(path) = &test.report else { return };
     write_report(path, &report);
@@ -407,7 +415,7 @@ fn main() {
         .manage(SelfTest { report: self_test.clone() })
         .invoke_handler(tauri::generate_handler![
             bd_ready, bd_info, bd_read, bd_open_dialog, bd_save, bd_write, bd_copy, bd_log, bd_open_url,
-            bd_update_check, bd_update_install, bd_self_test_done
+            bd_update_check, bd_update_install, bd_send_link, bd_self_test_done
         ])
         .setup(move |app| {
             let handle = app.handle().clone();
@@ -443,6 +451,11 @@ fn main() {
                 })
                 .build()?;
             deliver(&handle, files.clone());
+            if self_test.is_none() {
+                // where the other Blue apps find this one ("Send to BlueMolDraft")
+                let reg = handle.clone();
+                std::thread::spawn(move || bluelink::register_self(&reg, "bluemoldraft"));
+            }
             if let Some(report) = self_test.clone() {
                 // the cloud builds wait for a report: one is written even if the page never sends its own
                 std::thread::spawn(move || {
