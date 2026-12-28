@@ -109,9 +109,10 @@ newer one, BlueMolDraft shows its release notes and, when you agree, downloads i
 restarts; unsaved work is asked about first. The signature is made with a key that only BlueMolDraft's maintainer holds,
 so a damaged or altered download is never installed.
 
-Checking happens only when you ask. In the same dialog you can tick **Check for updates when BlueMolDraft starts**; it is
-off until you do, and then a new version is announced a few seconds after start-up. BlueMolDraft uses the network for
-nothing else, except PubChem look-ups when you allow them in the Build panel.
+BlueMolDraft also checks a few seconds after it starts, and quietly says when a new version is there. To stop that,
+untick **Check for updates when BlueMolDraft starts** in the same dialog; it is on until you do (since 0.2.0, as in
+BlueMolecule and BlueMolPlot). BlueMolDraft uses the network for nothing else, except PubChem look-ups when you allow
+them in the Build panel.
 
 The AppImage, the Windows installation and the macOS app update themselves. A `.deb` installation is updated by
 installing the new `.deb`: the update dialog then offers to open the Releases page instead. Builds from the source (the Arch package,

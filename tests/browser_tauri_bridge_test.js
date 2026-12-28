@@ -1,7 +1,7 @@
 /* The desktop app's side of BD.native (kind 'tauri-app'), in headless Chromium with a stand-in for Tauri's
  * window.__TAURI__ (ported from BluePlot's and BlueMolecule's test of the same name): documents from the command line
  * and later launches, the Open and Save dialogs, saving again without a dialog, the clipboard, web links, the built-in
- * updater (the dialog, release notes, the opt-in check at start-up, the AppImage, .deb and test-build cases,
+ * updater (the dialog, release notes, the check at start-up (on unless unticked), the AppImage, .deb and test-build cases,
  * failures) and the self-test script of the cloud builds (desktop/src-tauri/src/selftest.js). The Rust side is built
  * and started on each system by .github/workflows/desktop.yml.
  *   node tests/browser_tauri_bridge_test.js        (PAGE=… to test another page; CHROME=/path/to/chrome) */
@@ -134,7 +134,7 @@ function mockTauri(files, opts) {
   check('Help › Report a problem opens the issues page', await page.evaluate(() => window.__opened === 'https://github.com/fred4h/BlueMolDraft/issues'));
   await page.context().close();
 
-  log('an update for the AppImage: the dialog, notes as text, the opt-in box, unsaved work, install');
+  log('an update for the AppImage: the dialog, notes as text, the start-up box, unsaved work, install');
   const notes = 'Fixes <b>things</b>.\n- one\n- **two** in `x.cdxml`, see [the guide](https://example.org/g)';
   page = await open(mockTauri(files, { updates: true, update: { supported: true, available: true, current: '0.1.0', version: '0.1.1', date: '2026-12-01T00:00:00Z', notes } }));
   await page.waitForFunction(() => BD.app.state.docs.filter(d => d.fileName).length >= 2, null, { timeout: 10000 });
@@ -147,18 +147,17 @@ function mockTauri(files, opts) {
   await clickDlg(page, 'Check for updates');
   await waitDlg(page, /0\.1\.1 is available/);
   const upd = await page.$eval('#dlg', e => ({ text: e.textContent.replace(/\s+/g, ' '), notesHtml: e.querySelector('.upd-notes').innerHTML, notesText: e.querySelector('.upd-notes').textContent }));
-  check('the update dialog: versions, date, the opt-in box', /You have version 0\.1\.0; this one was released on 2026-12-01/.test(upd.text) && /Check for updates when BlueMolDraft starts/.test(upd.text), upd.text);
+  check('the update dialog: versions, date, the start-up box', /You have version 0\.1\.0; this one was released on 2026-12-01/.test(upd.text) && /Check for updates when BlueMolDraft starts/.test(upd.text), upd.text);
   check('release notes are shown as text, never as markup', upd.notesHtml.includes('&lt;b&gt;things&lt;/b&gt;') && !upd.notesHtml.includes('<b>'), upd.notesHtml);
   check('release notes without their Markdown marks', /• one\n• two in x\.cdxml, see the guide$/.test(upd.notesText), upd.notesText);
   check('an AppImage installs by itself', (await dlgButtons(page)).includes('Install and restart'));
-  check('the box is off at first', !(await page.$eval('#dlg [data-upd="auto"]', e => e.checked)));
-  await page.check('#dlg [data-upd="auto"]');
+  check('the box is on at first', await page.$eval('#dlg [data-upd="auto"]', e => e.checked));
   await clickDlg(page, 'Install and restart');
   await waitDlg(page, /Unsaved drawings/);
   check('unsaved drawings are asked about before the restart', /not saved/.test(await dlgText(page)) && !(await page.evaluate(() => window.__installed)));
   await clickDlg(page, 'Discard the changes');
   await page.waitForFunction(() => window.__installed === true, null, { timeout: 5000 }).catch(() => {});
-  check('Install and restart installs; the start-up check is now on', await page.evaluate(() => window.__installed === true && localStorage.getItem('bluedraft.updates.auto') === '1'));
+  check('Install and restart installs; the start-up check is now on', await page.evaluate(() => window.__installed === true && localStorage.getItem('bluedraft.updates.atStart') === '1'));
   await page.context().close();
 
   log('cancelling at the unsaved-drawings question installs nothing');
@@ -202,9 +201,9 @@ function mockTauri(files, opts) {
   await waitDlg(page, /Updates/);
   const latest = await dlgText(page);
   check('up to date', /BlueMolDraft 0\.1\.0 is the latest version/.test(latest) && /Check for updates when BlueMolDraft starts/.test(latest), latest);
-  await page.check('#dlg [data-upd="auto"]');
+  await page.uncheck('#dlg [data-upd="auto"]');
   await clickDlg(page, 'Close');
-  check('Close keeps the box', await page.evaluate(() => localStorage.getItem('bluedraft.updates.auto') === '1'));
+  check('Close keeps the box, unticked too', await page.evaluate(() => localStorage.getItem('bluedraft.updates.atStart') === '0'));
   await page.context().close();
   page = await open(mockTauri([], { updates: false, update: { supported: false, available: false, current: '0.1.0',
     error: 'This copy of BlueMolDraft was built without the update key (a test or source build), so it does not look for updates. The AppImage and installers on the Releases page do.' } }));
@@ -224,14 +223,17 @@ function mockTauri(files, opts) {
   check('a release whose files are still building', true);
   await page.context().close();
 
-  log('the start-up check: only when ticked');
-  page = await open(mockTauri([], { updates: true, update: { supported: true, available: true, current: '0.1.0', version: '0.2.0' } }), `try { localStorage.setItem('bluedraft.updates.auto', '1'); } catch (e) {}`);
-  await page.waitForFunction(() => /0\.2\.0 is available/.test(document.getElementById('toast').textContent), null, { timeout: 15000 }).catch(() => {});
-  check('with the box ticked, start-up tells about a new version', /0\.2\.0 is available: Help › Check for updates/.test(await page.$eval('#toast', e => e.textContent)) && !(await page.evaluate(() => !!(document.getElementById('dlg') && document.getElementById('dlg').open))));
-  await page.context().close();
-  page = await open(mockTauri([], { updates: true, update: { supported: true, available: true, current: '0.1.0', version: '0.2.0' } }));
+  log('the start-up check: on unless unticked');
+  for (const [init, what] of [['', 'by default'], [`try { localStorage.setItem('bluedraft.updates.atStart', '1'); } catch (e) {}`, 'with the box ticked'],
+    [`try { localStorage.setItem('bluedraft.updates.auto', '0'); } catch (e) {}`, 'after 0.1.0, where the box was off until ticked']]) {
+    page = await open(mockTauri([], { updates: true, update: { supported: true, available: true, current: '0.1.0', version: '0.2.0' } }), init);
+    await page.waitForFunction(() => /0\.2\.0 is available/.test(document.getElementById('toast').textContent), null, { timeout: 15000 }).catch(() => {});
+    check(what + ', start-up tells about a new version', /0\.2\.0 is available: Help › Check for updates/.test(await page.$eval('#toast', e => e.textContent)) && !(await page.evaluate(() => !!(document.getElementById('dlg') && document.getElementById('dlg').open))));
+    await page.context().close();
+  }
+  page = await open(mockTauri([], { updates: true, update: { supported: true, available: true, current: '0.1.0', version: '0.2.0' } }), `try { localStorage.setItem('bluedraft.updates.atStart', '0'); } catch (e) {}`);
   await sleep(9000);
-  check('without it, BlueMolDraft never checks by itself', !(await page.evaluate(() => window.__calls.some(c => c[0] === 'bd_update_check'))));
+  check('unticked, BlueMolDraft never checks by itself', !(await page.evaluate(() => window.__calls.some(c => c[0] === 'bd_update_check'))));
   await page.context().close();
 
   log('tables for energy profiles: a spreadsheet opened with the app, and Open a table… through the host dialog');

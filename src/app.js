@@ -1613,8 +1613,10 @@
     buttons: (BD.native.updates ? [{ label: 'Check for updates…', value: 'updates' }] : []).concat([{ label: 'Close', value: null, primary: true }]) });
     if (v === 'updates') checkUpdates(true);
   }
-  const UPDATES_KEY = 'bluedraft.updates.auto';
-  function updatesAuto() { try { return localStorage.getItem(UPDATES_KEY) === '1'; } catch (e) { return false; } }
+  // the check at start-up is on unless unticked (as in BlueMolecule and BlueMolPlot); a new key since 0.2.0, so that
+  // copies of 0.1.0, where it was off until ticked, start with it on too
+  const UPDATES_KEY = 'bluedraft.updates.atStart';
+  function updatesAuto() { try { return localStorage.getItem(UPDATES_KEY) !== '0'; } catch (e) { return true; } }
   function setUpdatesAuto(on) { try { localStorage.setItem(UPDATES_KEY, on ? '1' : '0'); } catch (e) { /* ignore */ } }
   const plainNotes = s => String(s).replace(/\r\n?/g, '\n').replace(/^#{1,6}\s+/gm, '').replace(/\*\*([^*\n]+)\*\*/g, '$1')
     .replace(/`([^`\n]+)`/g, '$1').replace(/\[([^\]\n]+)\]\((?:https?:[^)\s]+)\)/g, '$1').replace(/^(\s*)[-*]\s+/gm, '$1• ').trim();
@@ -1626,7 +1628,7 @@
     if (/error sending request|dns|resolve|connect|network|timed? ?out|unreachable|offline|tls|certificate/i.test(s)) return 'BlueMolDraft could not reach GitHub. Check the internet connection (and any proxy or firewall), then try again.';
     return 'The check did not succeed.';
   }
-  /** Help › Check for updates (manual), or the opt-in check at start-up (quiet unless there is a new version). */
+  /** Help › Check for updates (manual), or the check at start-up, on unless unticked (quiet unless there is a new version). */
   async function checkUpdates(manual) {
     manual = manual !== false;
     const up = BD.native.updates, el = BD.ui.el;

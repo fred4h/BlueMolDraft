@@ -1,6 +1,9 @@
 # Changes
 
-## 0.2.0 — 2026-12-27
+## 0.2.0 — 2026-12-28
+
+- **Updates**: the check at start-up is now on by default, as in BlueMolecule and BlueMolPlot; it is quiet unless a
+  new version is there. Untick *Check for updates when BlueMolDraft starts* (Help › Check for updates) to stop it.
 
 - **The Blue link** with BlueMolecule and BlueMolPlot ([docs/blue-link.md](docs/blue-link.md)):
   - **File › Open in BlueMolecule (3D)** sends the selected molecule, or every molecule of the drawing, to
