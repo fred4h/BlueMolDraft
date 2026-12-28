@@ -117,7 +117,7 @@ a closed shape. Curves and lines drawn with ChemDraw's own tools open as pen cur
   (valences, charges, unknown labels) and tautomers.
 - **Structure › Show R/S and E/Z labels** writes the descriptors on the drawing (and in exported figures while on).
 - **Build**: type a name (common or simple systematic), a CAS number or SMILES and press Insert. Names BlueMolDraft cannot
-  read can come from PubChem once you tick *Allow PubChem network*; nothing else uses the network.
+  read can come from PubChem once you tick *Allow PubChem network*; nothing else in the Build panel uses the network.
 - **Spectra**: the MS isotope pattern for the adduct you choose, the fragmentation cutter (✂: drag across bonds), and
   estimated ¹H and ¹³C shifts. The shifts come from simple increment rules — use them for orientation, not to assign
   spectra.
